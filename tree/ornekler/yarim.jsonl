@@ -1,0 +1,9 @@
+{"type": "start", "pid": 100, "detail": "pip install requests"}
+{"ts_ns": 1000, "pid": 100, "ppid": 99, "comm": "pip", "type": "exec", "detail": "/v/bin/pip"}
+{"ts_ns": 1100, "pid": 100, "ppid": 99, "comm": "pip", "type": "open", "detail": "/etc/hosts", "write": false, "ret": 3}
+{"ts_ns": 1150, "pid": 100, "ppid": 99, "comm": "pip", "type": "open", "detail": "/yok", "write": false, "ret": -2}
+{"ts_ns": 1200, "pid": 101, "ppid": 100, "comm": "pip", "type": "fork", "detail": ""}
+{"ts_ns": 1300, "pid": 101, "ppid": 100, "comm": "lsb_release", "type": "exec", "detail": "/usr/bin/lsb_release"}
+{"ts_ns": 1500, "pid": 103, "ppid": 101, "comm": "lsb_release", "type": "fork", "detail": ""}
+{"ts_ns": 1400, "pid": 102, "ppid": 101, "comm": "lsb_release", "type": "fork", "detail": ""}
+{"ts_ns": 1460, "pid": 102, "ppid": 101, "co

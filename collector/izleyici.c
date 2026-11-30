@@ -14,6 +14,7 @@
 #define TIP_EXEC    1
 #define TIP_OPEN    2
 #define TIP_CONNECT 3
+#define TIP_FORK    4
 
 // Adres aileleri: başlık dosyası eklememek için sayıları elle yazıyoruz
 #define AILE_INET  2   // AF_INET  (IPv4)
@@ -24,7 +25,7 @@ struct olay {
     u64  ts_ns;       // çekirdek saati (açılıştan beri ns, monoton)
     u32  pid;         // process kimliği (tgid; thread'ler aynı pid'i paylaşır)
     u32  ppid;        // ebeveyn process (real_parent->tgid)
-    u32  tip;         // TIP_EXEC / TIP_OPEN / TIP_CONNECT
+    u32  tip;         // TIP_EXEC / TIP_OPEN / TIP_CONNECT / TIP_FORK
     u32  bayrak;      // open/openat bayrakları (okuma mı yazma mı)
     s32  sonuc;       // openat: dönüş değeri (≥0 dosya tanımlayıcı, <0 -errno)
     u16  aile;        // connect: adres ailesi
@@ -65,6 +66,13 @@ static inline struct olay *olay_baslat(u32 tip) {
 
 // fork/clone: ebeveyn izleniyorsa çocuğu da izlenenlere ekle.
 // Böylece ağaç kendiliğinden büyür: pip → python → gcc → ... hepsi yakalanır.
+//
+// Ayrıca bir "fork" olayı yazıyoruz. Neden: exec etmeyen bir alt process
+// (ör. kabuk betiğinin açtığı alt kabuk) kendisi hiçbir olay üretmeyebilir;
+// o zaman onun çocuklarının ebeveyni ağaçta "görünmez" kalırdı (H2'de cut ve
+// tr'nin ebeveyni 12766 böyleydi). fork olayı bu bağı kaydeder.
+// Not: thread oluşturmak da bu tracepoint'i tetikler; çocuk o zaman bir thread
+// kimliğidir. Ağaç kurucu hiç olayı ve çocuğu olmayan bu düğümleri atar.
 TRACEPOINT_PROBE(sched, sched_process_fork) {
     u32 ebeveyn = args->parent_pid;
     if (izlenen.lookup(&ebeveyn) == 0)
@@ -72,6 +80,13 @@ TRACEPOINT_PROBE(sched, sched_process_fork) {
     u32 cocuk = args->child_pid;
     u32 bir = 1;
     izlenen.update(&cocuk, &bir);
+
+    struct olay *o = olay_baslat(TIP_FORK);
+    if (!o)
+        return 0;
+    o->pid = cocuk;                                // doğan process
+    o->ppid = bpf_get_current_pid_tgid() >> 32;    // onu doğuran process (tgid)
+    olaylar.perf_submit(args, o, sizeof(*o));
     return 0;
 }
 

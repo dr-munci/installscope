@@ -1,0 +1,19 @@
+{"type": "start", "pid": 100, "detail": "pip install requests"}
+{"ts_ns": 1000, "pid": 100, "ppid": 99, "comm": "pip", "type": "exec", "detail": "/v/bin/pip"}
+{"ts_ns": 1100, "pid": 100, "ppid": 99, "comm": "pip", "type": "open", "detail": "/etc/hosts", "write": false, "ret": 3}
+{"ts_ns": 1150, "pid": 100, "ppid": 99, "comm": "pip", "type": "open", "detail": "/yok", "write": false, "ret": -2}
+{"ts_ns": 1200, "pid": 101, "ppid": 100, "comm": "pip", "type": "fork", "detail": ""}
+{"ts_ns": 1300, "pid": 101, "ppid": 100, "comm": "lsb_release", "type": "exec", "detail": "/usr/bin/lsb_release"}
+{"ts_ns": 1500, "pid": 103, "ppid": 101, "comm": "lsb_release", "type": "fork", "detail": ""}
+{"ts_ns": 1400, "pid": 102, "ppid": 101, "comm": "lsb_release", "type": "fork", "detail": ""}
+{"ts_ns": 1450, "pid": 102, "ppid": 101, "comm": "getopt", "type": "exec", "detail": "/usr/bin/getopt"}
+{"ts_ns": 1700, "pid": 105, "ppid": 103, "comm": "tr", "type": "exec", "detail": "/usr/bin/tr"}
+{"ts_ns": 1600, "pid": 104, "ppid": 103, "comm": "lsb_release", "type": "fork", "detail": ""}
+{"ts_ns": 1650, "pid": 105, "ppid": 103, "comm": "lsb_release", "type": "fork", "detail": ""}
+{"ts_ns": 1680, "pid": 104, "ppid": 103, "comm": "cut", "type": "exec", "detail": "/usr/bin/cut"}
+{"ts_ns": 1900, "pid": 104, "ppid": 1, "comm": "cut", "type": "open", "detail": "/etc/lsb-release", "write": false, "ret": 3}
+{"ts_ns": 1800, "pid": 106, "ppid": 100, "comm": "pip", "type": "fork", "detail": ""}
+{"ts_ns": 2000, "pid": 100, "ppid": 99, "comm": "pip", "type": "connect", "detail": "151.101.0.223:443"}
+{"ts_ns": 2100, "pid": 200, "ppid": 150, "comm": "gizemli", "type": "exec", "detail": "/usr/bin/gizemli"}
+{"type": "lost", "detail": 3}
+{"type": "end", "pid": 100, "detail": 0, "lost": 3, "sure_s": 0.01, "durduruldu": false}

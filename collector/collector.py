@@ -29,7 +29,9 @@ import time
 from bcc import BPF
 
 BURASI = os.path.dirname(os.path.abspath(__file__))
-TIPLER = {1: "exec", 2: "open", 3: "connect"}  # izleyici.c'deki TIP_* ile aynı
+TIPLER = {1: "exec", 2: "open", 3: "connect", 4: "fork"}  # izleyici.c'deki TIP_* ile aynı
+SECILEBILIR = ["exec", "open", "connect"]  # ayar dosyasından açılıp kapatılabilen tipler
+# fork her zaman kaydedilir: ağacın iskeleti olduğu için kapatılamaz.
 
 O_ACCMODE = 0o3   # openat bayraklarında okuma/yazma kipini tutan bitler
 O_CREAT = 0o100   # "yoksa oluştur" bayrağı
@@ -81,11 +83,11 @@ def ayar_oku(yol):
     except json.JSONDecodeError as e:
         hata(f"Ayar dosyası bozuk: {yol}, satır {e.lineno}: {e.msg}")
 
-    olaylar = ayar.get("olaylar", list(TIPLER.values()))
-    bilinmeyen = set(olaylar) - set(TIPLER.values())
+    olaylar = ayar.get("olaylar", SECILEBILIR)
+    bilinmeyen = set(olaylar) - set(SECILEBILIR)
     if bilinmeyen:
         hata(f"Ayar dosyasında bilinmeyen olay tipi: {', '.join(sorted(bilinmeyen))}"
-             f" (geçerli olanlar: {', '.join(TIPLER.values())})")
+             f" (geçerli olanlar: {', '.join(SECILEBILIR)})")
     # perf buffer sayfa sayısı 2'nin kuvveti olmalı (çekirdek halka tamponu böyle ister)
     sayfa = ayar.get("perf_sayfa", 256)
     if not (isinstance(sayfa, int) and sayfa > 0 and sayfa & (sayfa - 1) == 0):

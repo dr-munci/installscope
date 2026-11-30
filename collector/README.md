@@ -24,7 +24,8 @@ sudo python3 collector/collector.py --root -o apt.jsonl -- apt-get install -y co
 ```json
 {"olaylar": ["exec", "open", "connect"], "perf_sayfa": 256}
 ```
-- `olaylar`: izlenecek tipler. Listede olmayan tipin probe'u `#ifdef` ile derlenmez, çekirdeğe hiç bağlanmaz.
+- `olaylar`: izlenecek tipler (exec, open, connect). Listede olmayan tipin probe'u `#ifdef` ile derlenmez, çekirdeğe hiç bağlanmaz.
+- `fork` olayları her zaman yazılır (W49): ağacın iskeleti, exec etmeyen process'leri (alt kabuklar) ağaca bağlar. `pid` doğan process, `ppid` onu doğuran.
 - `perf_sayfa`: CPU başına perf buffer boyutu (sayfa, 2'nin kuvveti). Büyüdükçe kayıp azalır, bellek artar.
 - Başka dosya: `--ayar yol.json`.
 - Dosya yoksa, bozuksa, bilinmeyen tip ya da geçersiz sayfa sayısı varsa anlamlı bir mesajla çıkış kodu 3.
@@ -48,6 +49,7 @@ Ctrl+C ya da `kill <collector pid>` (SIGTERM) gelirse collector izlenen komuta �
 {"ts_ns": 123, "pid": 4501, "ppid": 4500, "comm": "pip", "type": "exec", "detail": "/home/u/deneme/bin/pip"}
 {"ts_ns": 456, "pid": 4501, "ppid": 4500, "comm": "pip", "type": "open", "detail": "/etc/hosts", "write": false, "ret": 3}
 {"ts_ns": 789, "pid": 4501, "ppid": 4500, "comm": "pip", "type": "connect", "detail": "151.101.0.223:443"}
+{"ts_ns": 800, "pid": 4530, "ppid": 4501, "comm": "pip", "type": "fork", "detail": ""}
 {"type": "lost", "detail": 12}
 {"type": "end", "pid": 4501, "detail": 0, "lost": 12, "sure_s": 4.21, "durduruldu": false}
 ```

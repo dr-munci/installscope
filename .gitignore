@@ -6,6 +6,7 @@ __pycache__/
 # Ham olay kayıtları büyük olabilir; yalnızca örnekler commit'lenir
 *.jsonl
 !samples/*.jsonl
+!tree/ornekler/*.jsonl
 
 # Ölçüm ara çıktıları (CSV sonuçları commit'lenir)
 bench/tmp/

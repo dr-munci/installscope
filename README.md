@@ -69,3 +69,4 @@ Bu projede üretken yapay zekâ (Anthropic Claude, Claude Code aracılığıyla)
 | W47 | `collector/` v1 (ayar dosyası, durdurma), `bench/m1_maliyet.py` | kod taslağı ve yorumlar; VM'de çalıştırma, ölçüm ve doğrulama tarafımdan |
 | W48 | `bench/istatistik.py`, `bench/m1_ozet.py`, M1 ısınma turu | istatistik kodu ve yorumları; p değeri tablo değerleriyle doğrulandı; ölçümler VM'de tarafımdan |
 | W48 | `docs/K2-olcum.md` | belge taslağı; ölçümler, sayılar ve son metin tarafımdan kontrol edildi |
+| W49 | `tree/agac.py`, `tree/test_agac.py`, örnek JSONL'ler, collector `fork` olayı | ağaç kurucu ve test taslağı; VM'de çalıştırma ve doğrulama tarafımdan |
