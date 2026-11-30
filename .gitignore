@@ -18,3 +18,6 @@ bench/tmp/
 
 # Elle yapılan strace denemelerinin çıktısı
 st.txt
+
+# Ağaç kurucunun çıktıları (VM'de üretilir, pano bunları okur)
+*_agac.json

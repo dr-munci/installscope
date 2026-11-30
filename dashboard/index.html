@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>installscope · pano</title>
+<!--
+  installscope panosu (v0.5): tek dosya, dış kütüphane yok, sunucu gerekmez.
+  Girdi: tree/agac.py'nin ürettiği JSON (python3 tree/agac.py pip.jsonl -o pip_agac.json).
+  Dosya seçiciyle ya da sürükle-bırak ile yüklenir; tarayıcı dosyayı yerelde okur.
+-->
+<style>
+  :root {
+    --zemin: #f7f7f5; --panel: #ffffff; --yazi: #1d1d1f; --soluk: #6e6e73; --cizgi: #e3e3e0;
+    --exec: #c2410c; --open: #2563eb; --connect: #16a34a; --fork: #9333ea; --uyari: #dc2626;
+    --secili: #fef3c7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --zemin: #151517; --panel: #1e1e21; --yazi: #ececee; --soluk: #9a9aa2; --cizgi: #333338;
+      --exec: #fb923c; --open: #60a5fa; --connect: #4ade80; --fork: #c084fc; --uyari: #f87171;
+      --secili: #3a3320;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: var(--zemin); color: var(--yazi); }
+  header { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  h1 { font-size: 18px; margin: 0 12px 0 0; }
+  #komut { color: var(--soluk); font-family: ui-monospace, monospace; font-size: 12px; flex-basis: 100%; }
+  .kartlar { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px; }
+  .kart { background: var(--panel); border: 1px solid var(--cizgi); border-radius: 8px; padding: 6px 12px; min-width: 90px; }
+  .kart b { display: block; font-size: 20px; }
+  .kart span { color: var(--soluk); font-size: 12px; }
+  .kart.kotu b { color: var(--uyari); }
+  #uyarilar { padding: 0 16px; color: var(--uyari); }
+  #filtre { padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .renk { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+  main { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 12px; padding: 0 16px 16px; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--cizgi); border-radius: 8px; padding: 8px; overflow: auto; }
+  #agac ul { list-style: none; margin: 0; padding-left: 14px; }
+  #agac > ul { padding-left: 0; }
+  #agac li > div { cursor: pointer; padding: 1px 4px; border-radius: 4px; white-space: nowrap; }
+  #agac li > div:hover { background: var(--cizgi); }
+  #agac li > div.secili { background: var(--secili); }
+  .ac { display: inline-block; width: 14px; color: var(--soluk); }
+  .pid { color: var(--soluk); font-size: 12px; }
+  .isaret { color: var(--uyari); font-size: 12px; }
+  #cizelgeKutu { position: relative; }
+  canvas { display: block; width: 100%; }
+  #ipucu { position: fixed; pointer-events: none; background: var(--panel); border: 1px solid var(--cizgi);
+           border-radius: 6px; padding: 6px 8px; font-size: 12px; max-width: 480px; display: none;
+           box-shadow: 0 2px 8px rgba(0,0,0,.2); word-break: break-all; }
+  #detay { margin: 0 16px 16px; }
+  #detay h2 { font-size: 15px; margin: 4px 0 8px; }
+  #detay table { border-collapse: collapse; font-size: 12px; font-family: ui-monospace, monospace; }
+  #detay td { padding: 1px 8px 1px 0; vertical-align: top; }
+  .basarisiz { color: var(--soluk); text-decoration: line-through; }
+  #bos { padding: 40px 16px; text-align: center; color: var(--soluk); border: 2px dashed var(--cizgi); margin: 16px; border-radius: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>installscope</h1>
+  <input type="file" id="dosya" accept=".json">
+  <div id="komut"></div>
+</header>
+
+<div id="bos">tree/agac.py'nin ürettiği JSON dosyasını seçin ya da buraya sürükleyin.<br>
+  <code>python3 tree/agac.py pip.jsonl -o pip_agac.json</code></div>
+
+<div id="icerik" hidden>
+  <div class="kartlar" id="kartlar"></div>
+  <div id="uyarilar"></div>
+  <div id="filtre"></div>
+  <main>
+    <div class="panel" id="agac"></div>
+    <div class="panel" id="cizelgeKutu"><canvas id="cizelge"></canvas></div>
+  </main>
+  <div class="panel" id="detay"></div>
+</div>
+<div id="ipucu"></div>
+
+<script>
+"use strict";
+// ---------------------------------------------------------------------------
+// Durum: yüklenen veri, seçili process (alt ağaç), kapalı düğümler, filtreler
+// ---------------------------------------------------------------------------
+const TIPLER = ["exec", "fork", "open", "connect"];
+// Çizelgedeki şekiller (isaretCiz ile aynı): renk körlüğünde de ayırt edilebilsin
+const SEKIL = { exec: "▲", fork: "◆", open: "|", connect: "●" };
+let veri = null;              // agac.py çıktısı
+let secili = null;            // seçili pid: zaman çizelgesi onun alt ağacına daralır
+const kapali = new Set();     // ağaçta kapatılmış düğümler
+const gorunen = { exec: true, fork: true, open: true, connect: true };
+let satirlar = [];            // çizelgede çizilen satırlar (ipucu için)
+
+const $ = (id) => document.getElementById(id);
+const renk = (tip) => getComputedStyle(document.documentElement).getPropertyValue("--" + tip).trim();
+
+// Dosyayı okuyup JSON olarak çözer. Dosya tarayıcıda yerelde okunur, hiçbir yere gönderilmez.
+function dosyaOku(dosya) {
+  const okuyucu = new FileReader();
+  okuyucu.onload = () => {
+    try {
+      const d = JSON.parse(okuyucu.result);
+      if (!d.dugumler || !d.olaylar || d.kok === undefined) throw new Error("agac.py çıktısı değil");
+      yukle(d);
+    } catch (e) {
+      alert("Dosya okunamadı: " + e.message + "\nÖnce: python3 tree/agac.py kayit.jsonl -o kayit_agac.json");
+    }
+  };
+  okuyucu.readAsText(dosya);
+}
+
+function yukle(d) {
+  veri = d;
+  secili = d.kok;
+  kapali.clear();
+  // Her düğüme kendi olaylarını bir kez bağla (her çizimde aramamak için)
+  for (const p in veri.dugumler) veri.dugumler[p].olaylar = [];
+  for (const o of veri.olaylar) {
+    const dg = veri.dugumler[o.pid];
+    if (dg) dg.olaylar.push(o);
+  }
+  $("bos").hidden = true;
+  $("icerik").hidden = false;
+  ozetCiz();
+  filtreCiz();
+  hepsiniCiz();
+}
+
+// ---------------------------------------------------------------------------
+// Üst kısım: komut, özet kartları, uyarılar, filtreler
+// ---------------------------------------------------------------------------
+function ozetCiz() {
+  const o = veri.ozet;
+  $("komut").textContent = `$ ${veri.komut}   ·   çıkış kodu ${veri.cikis_kodu ?? "?"}   ·   ${veri.sure_s ?? "?"} s`;
+  const kartlar = [
+    ["process", o.process], ["ağaç derinliği", o.derinlik], ["farklı dosya", o.dosya],
+    ["farklı bağlantı", o.baglanti], ["orphan", o.orphan, o.orphan > 0],
+    ["kaybolan olay", veri.kayip, veri.kayip > 0],   // KG4: kayıp olaylar panoda görünür
+  ];
+  $("kartlar").innerHTML = kartlar.map(([ad, sayi, kotu]) =>
+    `<div class="kart${kotu ? " kotu" : ""}"><b>${sayi}</b><span>${ad}</span></div>`).join("");
+  const uyari = [];
+  if (veri.yarim_kayit) uyari.push("Kayıt yarım: 'end' satırı yok (collector yarıda kesilmiş olabilir).");
+  if (veri.bozuk_satir) uyari.push(`${veri.bozuk_satir} bozuk satır atlandı.`);
+  $("uyarilar").textContent = uyari.join(" ");
+}
+
+function filtreCiz() {
+  const o = veri.ozet.olay;
+  $("filtre").innerHTML = TIPLER.map(t =>
+    `<label><input type="checkbox" data-tip="${t}" ${gorunen[t] ? "checked" : ""}>
+     <span style="color:${renk(t)}">${SEKIL[t]}</span> ${t} (${o[t] ?? 0})</label>`).join("")
+    + ` <button id="hepsi">tüm ağaç</button>`;
+  for (const k of $("filtre").querySelectorAll("input")) {
+    k.onchange = () => { gorunen[k.dataset.tip] = k.checked; cizelgeCiz(); };
+  }
+  $("hepsi").onclick = () => sec(veri.kok);
+}
+
+// ---------------------------------------------------------------------------
+// Sol: process ağacı. Tıklanan process seçilir, çizelge onun alt ağacına daralır.
+// ---------------------------------------------------------------------------
+function agacCiz() {
+  function dugumHtml(pid) {
+    const d = veri.dugumler[pid];
+    const cocuk = d.cocuklar.length > 0;
+    const acik = !kapali.has(pid);
+    const isaret = (d.orphan ? " ⚠ orphan" : "") + (d.yeniden_ebeveyn ? " ↻" : "");
+    let h = `<li><div data-pid="${pid}" class="${pid == secili ? "secili" : ""}">`
+      + `<span class="ac" data-ac="${pid}">${cocuk ? (acik ? "▾" : "▸") : ""}</span>`
+      + `${kacis(d.ad ?? "?")} <span class="pid">${pid}</span><span class="isaret">${isaret}</span></div>`;
+    if (cocuk && acik) h += "<ul>" + d.cocuklar.map(dugumHtml).join("") + "</ul>";
+    return h + "</li>";
+  }
+  $("agac").innerHTML = "<ul>" + dugumHtml(veri.kok) + "</ul>";
+  for (const el of $("agac").querySelectorAll("[data-pid]")) {
+    el.onclick = (e) => {
+      const ac = e.target.dataset.ac;
+      if (ac) {                       // ▸/▾ tıklanırsa yalnızca aç/kapat
+        kapali.has(+ac) ? kapali.delete(+ac) : kapali.add(+ac);
+        agacCiz();
+        cizelgeCiz();
+      } else {
+        sec(+el.dataset.pid);
+      }
+    };
+  }
+}
+
+function sec(pid) { secili = pid; hepsiniCiz(); }
+function hepsiniCiz() { agacCiz(); cizelgeCiz(); detayCiz(); }
+
+// Seçili düğümden başlayıp derinlik öncelikli sırayla alt ağaçtaki pid'leri verir.
+// Çizelgedeki satır sırası budur: her çocuk, ebeveyninin hemen altında.
+// Ağaçta kapatılmış bir düğümün çocukları çizelgede de gösterilmez.
+function altAgac(pid, seviye = 0, liste = []) {
+  liste.push({ pid, seviye });
+  if (kapali.has(pid)) return liste;
+  for (const c of veri.dugumler[pid].cocuklar) altAgac(c, seviye + 1, liste);
+  return liste;
+}
+
+// ---------------------------------------------------------------------------
+// Sağ: zaman çizelgesi. Her process bir şerit; olaylar tipine göre renkli işaret.
+// Canvas kullanıyoruz: pip kurulumunda 1000'den fazla open olayı var,
+// her birini ayrı bir HTML öğesi yapmak tarayıcıyı yavaşlatırdı.
+// ---------------------------------------------------------------------------
+const SATIR = 22, ETIKET = 170, UST = 26;
+
+function cizelgeCiz() {
+  const tuval = $("cizelge");
+  satirlar = altAgac(secili);
+  // Zaman ekseni: seçili alt ağacın ilk ve son olayı
+  let bas = Infinity, son = -Infinity;
+  for (const s of satirlar) {
+    const d = veri.dugumler[s.pid];
+    if (d.ilk_ms != null) { bas = Math.min(bas, d.ilk_ms); son = Math.max(son, d.son_ms); }
+  }
+  if (!isFinite(bas)) { bas = 0; son = 1; }
+  if (son - bas < 1) son = bas + 1;
+
+  const oran = window.devicePixelRatio || 1;     // keskin çizim için ekran yoğunluğu
+  const gen = tuval.parentElement.clientWidth - 16;
+  const yuk = UST + satirlar.length * SATIR + 8;
+  tuval.width = gen * oran; tuval.height = yuk * oran;
+  tuval.style.height = yuk + "px";
+  const c = tuval.getContext("2d");
+  c.scale(oran, oran);
+  c.clearRect(0, 0, gen, yuk);
+  c.font = "12px system-ui, sans-serif";
+
+  const x = (ms) => ETIKET + (ms - bas) / (son - bas) * (gen - ETIKET - 10);
+  cizelgeOlcegi = { x, bas, son, gen };
+
+  // Zaman ekseni: yaklaşık 8 aralık, yuvarlak değerlerle
+  c.fillStyle = renk("soluk"); c.strokeStyle = renk("cizgi");
+  const adim = yuvarlakAdim((son - bas) / 8);
+  // Ondalık basamak sayısı adıma göre: 0,02 ms'lik adımda "0 ms, 0 ms…" yazmasın
+  const basamak = Math.max(0, -Math.floor(Math.log10(adim)));
+  for (let t = Math.ceil(bas / adim) * adim; t <= son; t += adim) {
+    c.beginPath(); c.moveTo(x(t), UST - 6); c.lineTo(x(t), yuk); c.stroke();
+    c.fillText(adim >= 1000 ? (t / 1000).toFixed(1) + " s" : t.toFixed(basamak) + " ms", x(t) + 2, 14);
+  }
+
+  satirlar.forEach((s, i) => {
+    const d = veri.dugumler[s.pid];
+    const y = UST + i * SATIR + SATIR / 2;
+    if (s.pid == secili) { c.fillStyle = renk("secili"); c.fillRect(0, y - SATIR / 2, gen, SATIR); }
+    // Etiket: girinti ağaçtaki seviyeyi gösterir
+    c.fillStyle = d.orphan ? renk("uyari") : renk("yazi");
+    c.fillText("  ".repeat(s.seviye) + (d.ad ?? "?") + " " + s.pid, 4, y + 4);
+    // Yaşam çizgisi: process'in ilk ve son olayı arası
+    if (d.ilk_ms != null) {
+      c.strokeStyle = renk("cizgi"); c.lineWidth = 6;
+      c.beginPath(); c.moveTo(x(d.ilk_ms), y); c.lineTo(Math.max(x(d.son_ms), x(d.ilk_ms) + 2), y); c.stroke();
+      c.lineWidth = 1;
+    }
+    for (const o of d.olaylar) {
+      if (!gorunen[o.type]) continue;
+      isaretCiz(c, o, x(o.ms), y);
+    }
+  });
+}
+let cizelgeOlcegi = null;
+
+// Her olay tipi farklı bir şekil: renk körlüğünde de ayırt edilebilsin.
+function isaretCiz(c, o, px, y) {
+  c.fillStyle = c.strokeStyle = renk(o.type);
+  if (o.type === "open") {                      // ince dikey çizgi; başarısız açma soluk
+    c.globalAlpha = o.ret < 0 ? 0.3 : 0.8;
+    c.fillRect(px, y - 6, 1, 12);
+    c.globalAlpha = 1;
+  } else if (o.type === "exec") {               // üçgen
+    c.beginPath(); c.moveTo(px, y - 7); c.lineTo(px + 6, y + 6); c.lineTo(px - 6, y + 6); c.fill();
+  } else if (o.type === "connect") {            // daire
+    c.beginPath(); c.arc(px, y, 5, 0, 2 * Math.PI); c.fill();
+  } else if (o.type === "fork") {               // eşkenar dörtgen
+    c.beginPath(); c.moveTo(px, y - 6); c.lineTo(px + 5, y); c.lineTo(px, y + 6); c.lineTo(px - 5, y); c.fill();
+  }
+}
+
+// 1-2-5 dizisinden okunaklı bir eksen adımı seçer (ör. 200 ms, 500 ms, 1 s).
+function yuvarlakAdim(ham) {
+  const us = Math.pow(10, Math.floor(Math.log10(ham)));
+  for (const k of [1, 2, 5, 10]) if (k * us >= ham) return k * us;
+  return 10 * us;
+}
+
+// Fareyle olayın üstüne gelince ipucu: hangi satır, en yakın görünen olay
+$("cizelge").addEventListener("mousemove", (e) => {
+  const ipucu = $("ipucu");
+  const r = e.target.getBoundingClientRect();
+  const mx = e.clientX - r.left, my = e.clientY - r.top;
+  const i = Math.floor((my - UST) / SATIR);
+  if (!cizelgeOlcegi || i < 0 || i >= satirlar.length || mx < ETIKET) { ipucu.style.display = "none"; return; }
+  const d = veri.dugumler[satirlar[i].pid];
+  let enYakin = null, mesafe = 6;
+  for (const o of d.olaylar) {
+    if (!gorunen[o.type]) continue;
+    const m = Math.abs(cizelgeOlcegi.x(o.ms) - mx);
+    if (m < mesafe) { mesafe = m; enYakin = o; }
+  }
+  if (!enYakin) { ipucu.style.display = "none"; return; }
+  const ek = enYakin.type === "open"
+    ? ` · ${enYakin.write ? "yazma" : "okuma"} · ret ${enYakin.ret}` : "";
+  ipucu.innerHTML = `<b style="color:${renk(enYakin.type)}">${enYakin.type}</b> · ${enYakin.ms.toFixed(1)} ms${ek}`
+    + `<br>${kacis(d.ad ?? "?")} [${d.pid}]<br>${kacis(enYakin.detail || "")}`;
+  ipucu.style.display = "block";
+  ipucu.style.left = Math.min(e.clientX + 12, innerWidth - 360) + "px";
+  ipucu.style.top = (e.clientY + 12) + "px";
+});
+$("cizelge").addEventListener("mouseleave", () => { $("ipucu").style.display = "none"; });
+$("cizelge").addEventListener("click", (e) => {
+  const r = e.target.getBoundingClientRect();
+  const i = Math.floor((e.clientY - r.top - UST) / SATIR);
+  if (i >= 0 && i < satirlar.length) { secili = satirlar[i].pid; agacCiz(); detayCiz(); cizelgeCiz(); }
+});
+
+// ---------------------------------------------------------------------------
+// Alt: seçili process'in ayrıntısı (program, ebeveyn, bağlantılar, dosyalar)
+// ---------------------------------------------------------------------------
+function detayCiz() {
+  const d = veri.dugumler[secili];
+  const s = d.sayilar;
+  const dosyalar = d.olaylar.filter(o => o.type === "open");
+  // fork olayı bu process'in kendi fork etmesi değil, doğuşudur (ebeveyni onu fork etti)
+  const sayiMetni = `${s.exec} exec, ${s.fork} doğuş (fork), ${s.open} open, ${s.connect} connect`
+    + (d.cocuklar.length ? ` · ${d.cocuklar.length} çocuk` : "");
+  const ilk = dosyalar.slice(0, 40).map(o =>
+    `<tr class="${o.ret < 0 ? "basarisiz" : ""}"><td>${o.ms.toFixed(1)} ms</td><td>${o.write ? "W" : "R"}</td>`
+    + `<td>${o.ret}</td><td>${kacis(o.detail)}</td></tr>`).join("");
+  $("detay").innerHTML = `
+    <h2>${kacis(d.ad ?? "?")} [${d.pid}] ${d.orphan ? '<span class="isaret">⚠ orphan: ebeveyni ağaçta yok</span>' : ""}
+        ${d.yeniden_ebeveyn ? '<span class="isaret">↻ çalışırken ebeveyni değişti</span>' : ""}</h2>
+    <table>
+      <tr><td>program</td><td>${kacis(d.program ?? "(exec etmedi: ebeveyninin kopyası)")}</td></tr>
+      <tr><td>ebeveyn</td><td>${d.ppid ?? "-"}</td></tr>
+      <tr><td>olaylar</td><td>${sayiMetni}</td></tr>
+      <tr><td>bağlantılar</td><td>${d.baglantilar.map(kacis).join("<br>") || "-"}</td></tr>
+    </table>
+    <h2>Açılan dosyalar (${dosyalar.length} açma, ${d.dosya_sayisi} farklı dosya${dosyalar.length > 40 ? "; ilk 40" : ""})</h2>
+    <table>${ilk || "<tr><td>-</td></tr>"}</table>`;
+}
+
+// Dosya yollarını HTML'e güvenli koymak için (ör. "<" içeren bir dosya adı)
+function kacis(s) {
+  return String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+}
+
+// Dosya seçici ve sürükle-bırak
+$("dosya").onchange = (e) => e.target.files[0] && dosyaOku(e.target.files[0]);
+document.addEventListener("dragover", (e) => e.preventDefault());
+document.addEventListener("drop", (e) => { e.preventDefault(); e.dataTransfer.files[0] && dosyaOku(e.dataTransfer.files[0]); });
+window.addEventListener("resize", () => veri && cizelgeCiz());
+</script>
+</body>
+</html>
