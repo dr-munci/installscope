@@ -405,8 +405,8 @@ function rehberAdimlari() {
       vurgu: "detay", yap: () => { secili = veri.kok; hepsiniCiz(); $("detay").scrollIntoView({ behavior: "smooth" }); } },
     { metin: `Filtre: <b>open</b> kapatıldı. Geriye yalnızca ▲ exec, ◆ fork, ● connect kaldı.`,
       vurgu: "filtre", yap: () => { window.scrollTo({ top: 0, behavior: "smooth" }); filtreAyarla("open", false); } },
-    { metin: `Özet: collector (eBPF) → ağaç (büküm) → pano. Olaylar strace ile doğrulandı;`
-        + ` izlemenin maliyeti %8–12 (p = 0,005).<br>Sırada: npm / pip / apt karşılaştırması ve kırılma testleri.`,
+    { metin: `<b>Sonuç:</b> bu kurulum ${o.process - 1} başka program çalıştırdı, ${o.dosya} farklı dosyaya dokundu,`
+        + ` ${o.baglanti} farklı adrese bağlandı.<br>Olaylar strace ile doğrulandı; izlemenin maliyeti %8–12 (p = 0,005).`,
       vurgu: null, yap: () => filtreAyarla("open", true) },
   ];
 }

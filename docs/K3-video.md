@@ -28,7 +28,7 @@ Betik her adımdan önce ekrana kısa bir açıklama yazar ve bekler. Sesli anla
    | 5 | alt kabuklar exec etmiyor, fork sayesinde görünüyor | ağacı vurgular |
    | 6 | üstü çizili = başarısız açma (ret -2) | ayrıntı listesine kayar |
    | 7 | open filtresi kapandı | mavi çizgiler kaybolur |
-   | 8 | özet ve sıradaki işler | filtreyi geri açar |
+   | 8 | sonuç: kaç program, kaç dosya, kaç adres (kayıttan) | filtreyi geri açar |
 5. **Kaydı durdur:** **Win + Alt + R**. Video `Videolar\Yakalamalar` klasöründe.
 
 Toplam yaklaşık 2–2,5 dakika.
