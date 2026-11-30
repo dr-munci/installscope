@@ -2,47 +2,52 @@
 
 **Amaç:** Seviye 1'in çalıştığını göstermek: bir kurulumu canlı izle, ağacını çiz, panoda incele.
 
-## Hazırlık (kayıttan önce, videoya girmez)
+## Kolay yol: tek komutluk demo (`tools/demo.sh`)
 
-```bash
-cd ~/installscope && git pull
-rm -rf ~/demo_venv && python3 -m venv ~/demo_venv      # temiz venv
-sudo -v                                                # şifreyi önceden gir, videoda sorulmasın
-```
-- Terminal yazı boyutunu büyüt (Ctrl + Shift + +), iki pencere hazırla: solda terminal, sağda Firefox.
-- Firefox'ta `dashboard/index.html`'i önceden açık tut (`firefox dashboard/index.html &`).
-- **Kayıt aracı (sesli):** Ubuntu'nun kendi ekran kaydedicisi **ses almaz**. En kolayı kaydı Windows'tan almak: VirtualBox penceresini tam ekran yap, **Win + Alt + R** (Xbox Game Bar) ile kaydı başlat/durdur; mikrofonu açmak için **Win + Alt + M**. Video `Videolar\Yakalamalar` klasörüne kaydedilir.
-- Sessiz kayıt yeterliyse Ubuntu içinden: **Ctrl + Shift + Alt + R** ile başlat/durdur (ya da Print Screen → kamera simgesi). Video `~/Videolar/Ekran Kayıtları` klasörüne kaydedilir; o zaman söyleyeceklerini kısa yazılar olarak terminalde `echo` ile gösterebilirsin.
+Betik her adımdan önce ekrana kısa bir açıklama yazar ve bekler. Sesli anlatım yapmasan da videoda ne olduğu okunur.
 
-## Senaryo
+1. **Hazırlık** (kayda girmez): terminali aç, yazı boyutunu büyüt (Ctrl + Shift + +), `cd ~/installscope && git pull`.
+2. **Kaydı başlat:** VirtualBox penceresini tam ekran yap, Windows'ta **Win + Alt + R**. Sesli anlatım istersen mikrofon için **Win + Alt + M**.
+3. **Tek komut:**
+   ```bash
+   bash tools/demo.sh
+   ```
+   Şifre sorarsa gir. Betik sırayla şunları yapar:
+   - **1/4** pip kurulumunu izler (~15 s, eBPF derlemesi dahil),
+   - **2/4** ağacı çizer,
+   - **3/4** strace doğrulamasını ve M1 sonucunu gösterir,
+   - **4/4** panoyu veriyle birlikte Firefox'ta açar.
+4. **Panoda (~60–80 s):** pano altta bir açıklama şeridiyle açılır. Her 6–8 saniyede bir **→ (sağ ok)** tuşuna bas (8 adım). Şerit açıklamayı yazar ve gerekeni kendisi yapar: alt ağacı seçer, ayrıntıya kaydırır, filtreyi kapatıp açar. İstersen 3. adımda fareyle pip satırındaki yeşil ● noktanın üstüne gel (DNS ve PyPI bağlantısı). Yanlışlıkla ilerlersen **←** ile geri dön.
 
-| Süre | Ekran | Söyleyeceğin (kısaca) |
-|---|---|---|
-| 0:00–0:15 | GitHub depo sayfası ya da README | "Projem bir paket kurulumunun sistemde ne yaptığını eBPF ile izliyor: hangi programlar çalıştı, hangi dosyalar açıldı, nereye bağlanıldı. Olayları process ağacıyla birleştiriyorum." |
-| 0:15–0:50 | Terminal: **Komut 1** | "Collector kurulum komutunu kendisi başlatıyor ve yalnızca onun ağacını izliyor. eBPF programı çekirdekte derlenip yükleniyor." Sonda `bitti: çıkış kodu 0, kaybolan olay 0` satırını göster. |
-| 0:50–1:20 | Terminal: **Komut 2** (ağaç) | "pip 12 başka program çalıştırıyor. `lsb_release` bir kabuk betiği, içindeki her komut ikamesi bir fork, alt kabuklar bu yüzden görünüyor. Orphan sayısı 0." |
-| 1:20–2:20 | Firefox: panoda `demo_agac.json`'u seç | Kartları göster (process, dosya, bağlantı, **kaybolan olay 0**). Ağaçta `lsb_release`'e tıkla, çizelge daralır: "önce ◆ fork, sonra ▲ exec, sonra dosyalar." "tüm ağaç"a dön, pip şeridinde ● connect'in üstüne gel: "önce DNS, sonra PyPI'ye 443." Ayrıntıda üstü çizili bir dosyayı göster: "başarısız açma, ret -2, dosya yok." Filtreden `open`'ı kapat-aç. |
-| 2:20–2:45 | Terminal: **Komut 3** (doğrulama ve ölçüm) | "Aracımı strace ile doğruladım: aynı komutta ikisi aynı sayıda openat sayıyor. İzlemenin maliyeti %8–12, 10 tekrarla p = 0,005." |
-| 2:45–3:00 | Terminal ya da README | "Sırada npm/pip/apt karşılaştırması ve kırılma testleri var. Teşekkürler." |
+   | Adım | Şeritte yazan | Pano ne yapar |
+   |---|---|---|
+   | 1 | komut ve özet sayılar (kaybolan olay 0) | kartları vurgular |
+   | 2 | solda ağaç, sağda zaman çizelgesi | ağacı vurgular |
+   | 3 | mavi = dosya açma, yeşil = bağlantı | çizelgeyi vurgular (fareyle gezinebilirsin) |
+   | 4 | lsb_release seçildi: ◆ fork → ▲ exec → dosyalar | alt ağaca yakınlaşır |
+   | 5 | alt kabuklar exec etmiyor, fork sayesinde görünüyor | ağacı vurgular |
+   | 6 | üstü çizili = başarısız açma (ret -2) | ayrıntı listesine kayar |
+   | 7 | open filtresi kapandı | mavi çizgiler kaybolur |
+   | 8 | özet ve sıradaki işler | filtreyi geri açar |
+5. **Kaydı durdur:** **Win + Alt + R**. Video `Videolar\Yakalamalar` klasöründe.
 
-## Komutlar (sırayla yapıştır)
+Toplam yaklaşık 2–2,5 dakika.
 
-**Komut 1: kurulumu izle**
-```bash
-sudo python3 collector/collector.py -o demo.jsonl -- ~/demo_venv/bin/pip install --no-cache-dir -q requests
-```
+## Sesli anlatım yaparsan söyleyebileceklerin
 
-**Komut 2: ağacı çiz**
-```bash
-python3 tree/agac.py demo.jsonl -o demo_agac.json
-```
+| Bölüm | Söyle |
+|---|---|
+| Başlangıç | "Projem bir paket kurulumunun sistemde ne yaptığını eBPF ile izliyor ve olayları process ağacıyla birleştiriyor." |
+| 1/4 | "Collector komutu kendisi başlatıyor; eBPF programı çekirdekte derlenip yalnızca bu kurulumun ağacını izliyor." |
+| 2/4 | "pip 12 başka program çalıştırıyor. `lsb_release` bir kabuk betiği; her komut ikamesi bir fork, alt kabuklar bu yüzden görünüyor. Orphan 0." |
+| 3/4 | "Aracımı strace ile doğruladım, aynı sayıyı veriyorlar. İzleme kurulumu %8–12 yavaşlatıyor, p = 0,005." |
+| Pano | "Bir process seçince çizelge onun alt ağacına daralıyor. Önce DNS sonra PyPI. Üstü çizili olanlar başarısız açmalar." |
+| Kapanış | "Sırada npm/pip/apt karşılaştırması ve kırılma testleri var." |
 
-**Komut 3: doğrulama ve ölçüm özeti**
-```bash
-sudo python3 collector/collector.py -o t.jsonl -- python3 -c "import json, email.parser, http.client" 2>/dev/null; echo "collector: $(grep -c '"type": "open"' t.jsonl) openat"; strace -f -e trace=openat -o st.txt python3 -c "import json, email.parser, http.client"; echo "strace:    $(grep -c 'openat(' st.txt) openat"; tail -2 bench/sonuclar/m1_yerel_20261121_1927_ozet.txt
-```
+## Elle yol (betik yerine)
+Aynı adımlar tek tek: `sudo python3 collector/collector.py -o demo.jsonl -- ~/demo_venv/bin/pip install --no-cache-dir -q requests`, ardından `python3 tree/agac.py demo.jsonl -o demo_agac.json`, ardından `python3 tools/pano_gom.py demo_agac.json dashboard/demo.html && firefox dashboard/demo.html`.
 
 ## İpuçları
-- Önce kayıt almadan bir kez prova et. Komut 1 eBPF derlemesi yüzünden 5–10 saniye beklemeli; o sırada konuşmaya devam et.
-- 3 dakikayı geçersen 0:50–1:20 ağaç bölümünü kısalt, ağaç panoda da görünüyor.
+- Önce kayıt almadan `bash tools/demo.sh` ile bir kez prova et.
+- 3 dakikayı geçersen panoda daha az şey göster; ağaç terminalde de görünüyor.
 - Video dosyasını teslim etmeden önce bir kez izle: yazılar okunuyor mu, ses var mı?

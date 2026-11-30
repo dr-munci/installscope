@@ -21,3 +21,6 @@ st.txt
 
 # Ağaç kurucunun çıktıları (VM'de üretilir, pano bunları okur)
 *_agac.json
+
+# Demo çıktıları (tools/demo.sh üretir)
+dashboard/demo.html

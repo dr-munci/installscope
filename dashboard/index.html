@@ -56,6 +56,12 @@
   #detay table { border-collapse: collapse; font-size: 12px; font-family: ui-monospace, monospace; }
   #detay td { padding: 1px 8px 1px 0; vertical-align: top; }
   .basarisiz { color: var(--soluk); text-decoration: line-through; }
+  /* Demo rehberi: alttaki açıklama şeridi (yalnızca demo modunda görünür) */
+  #rehber { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(960px, 94vw);
+            background: #111827; color: #f9fafb; border-radius: 12px; padding: 14px 20px; font-size: 20px;
+            line-height: 1.35; box-shadow: 0 6px 24px rgba(0,0,0,.35); display: none; z-index: 10; }
+  #rehber small { display: block; margin-top: 6px; font-size: 13px; color: #9ca3af; }
+  .vurgu { outline: 3px solid #f59e0b; outline-offset: 3px; border-radius: 6px; }
   #bos { padding: 40px 16px; text-align: center; color: var(--soluk); border: 2px dashed var(--cizgi); margin: 16px; border-radius: 12px; }
 </style>
 </head>
@@ -80,6 +86,7 @@
   <div class="panel" id="detay"></div>
 </div>
 <div id="ipucu"></div>
+<div id="rehber"></div>
 
 <script>
 "use strict";
@@ -356,6 +363,81 @@ $("dosya").onchange = (e) => e.target.files[0] && dosyaOku(e.target.files[0]);
 document.addEventListener("dragover", (e) => e.preventDefault());
 document.addEventListener("drop", (e) => { e.preventDefault(); e.dataTransfer.files[0] && dosyaOku(e.dataTransfer.files[0]); });
 window.addEventListener("resize", () => veri && cizelgeCiz());
+
+// Gömülü veri: tools/pano_gom.py veriyi sayfanın içine gömerse (window.GOMULU_VERI)
+// dosya seçmeden doğrudan yüklenir. Demo ve paylaşım için.
+if (window.GOMULU_VERI) yukle(window.GOMULU_VERI);
+if (window.GOMULU_VERI && window.REHBER) rehberBaslat();
+
+// ---------------------------------------------------------------------------
+// Demo rehberi (K3 videosu): ekranın altında açıklama şeridi. → / boşluk ile
+// sonraki adım, ← ile önceki. Her adım bir açıklama gösterir ve gerekirse
+// panoda kendisi bir işlem yapar (seçim, kaydırma, filtre). Böylece videoyu
+// çeken kişi yalnızca tuşa basar; izleyen kişi ne olduğunu yazıdan okur.
+// tools/pano_gom.py --rehber ile açılır; normal kullanımda görünmez.
+// ---------------------------------------------------------------------------
+function rehberAdimlari() {
+  const o = veri.ozet, kok = veri.dugumler[veri.kok];
+  // Kökün altındaki ilk lsb_release (yoksa çocuğu olan ilk process): alt ağaç örneği
+  const ornek = kok.cocuklar.find(p => veri.dugumler[p].ad === "lsb_release")
+    ?? kok.cocuklar.find(p => veri.dugumler[p].cocuklar.length) ?? veri.kok;
+  const od = veri.dugumler[ornek];
+  const altKabuk = od.cocuklar.filter(p => !veri.dugumler[p].program).length;
+  const yazi = (t) => { secili = veri.kok; gorunenHepsi(); hepsiniCiz(); window.scrollTo(0, 0); return t; };
+  return [
+    { metin: `Bir kurulum sisteme ne yapar? <b>${kacis(veri.komut.split("/").pop())}</b>`
+        + `<br>${o.process} process · ${o.dosya} farklı dosya · ${o.baglanti} farklı bağlantı · `
+        + `orphan ${o.orphan} · kaybolan olay <b>${veri.kayip}</b>`,
+      vurgu: "kartlar", yap: () => yazi() },
+    { metin: `Solda process ağacı: kök kurulum komutu. Kurulum ${o.process - 1} başka program çalıştırdı.`
+        + `<br>Sağda zaman çizelgesi: her satır bir process.`, vurgu: "agac" },
+    { metin: `<span style="color:#60a5fa">|</span> mavi çizgi = dosya açma (openat). `
+        + `<span style="color:#4ade80">●</span> yeşil = ağ bağlantısı (connect).`
+        + `<br>Fareyle üstüne gelince ayrıntı görünür: önce DNS (…:53), sonra PyPI (…:443).`, vurgu: "cizelgeKutu" },
+    { metin: `<b>${kacis(od.ad)}</b> seçildi: çizelge onun alt ağacına daraldı.`
+        + `<br><span style="color:#c084fc">◆</span> fork (doğum) → <span style="color:#fb923c">▲</span> exec (program) → `
+        + `<span style="color:#60a5fa">|</span> dosyalar`,
+      vurgu: "cizelgeKutu", yap: () => sec(ornek) },
+    { metin: `${altKabuk} alt kabuk exec etmiyor (kabuk betiğindeki $( … ) komut ikameleri).`
+        + `<br>Ağaçta görünmelerini fork olayı sağlıyor; bu yüzden orphan sayısı ${o.orphan}.`, vurgu: "agac" },
+    { metin: `Seçili process'in ayrıntısı: programı, bağlantıları, açtığı dosyalar.`
+        + `<br>Üstü çizili satırlar başarısız açma: ret -2 = dosya bulunamadı (ENOENT).`,
+      vurgu: "detay", yap: () => { secili = veri.kok; hepsiniCiz(); $("detay").scrollIntoView({ behavior: "smooth" }); } },
+    { metin: `Filtre: <b>open</b> kapatıldı. Geriye yalnızca ▲ exec, ◆ fork, ● connect kaldı.`,
+      vurgu: "filtre", yap: () => { window.scrollTo({ top: 0, behavior: "smooth" }); filtreAyarla("open", false); } },
+    { metin: `Özet: collector (eBPF) → ağaç (büküm) → pano. Olaylar strace ile doğrulandı;`
+        + ` izlemenin maliyeti %8–12 (p = 0,005).<br>Sırada: npm / pip / apt karşılaştırması ve kırılma testleri.`,
+      vurgu: null, yap: () => filtreAyarla("open", true) },
+  ];
+}
+
+function filtreAyarla(tip, acik) {
+  gorunen[tip] = acik;
+  const kutu = $("filtre").querySelector(`[data-tip="${tip}"]`);
+  if (kutu) kutu.checked = acik;
+  cizelgeCiz();
+}
+function gorunenHepsi() { for (const t of TIPLER) filtreAyarla(t, true); }
+
+function rehberBaslat() {
+  const adimlar = rehberAdimlari();
+  let i = -1;
+  function goster(yeni) {
+    if (yeni < 0 || yeni >= adimlar.length) return;
+    i = yeni;
+    const a = adimlar[i];
+    if (a.yap) a.yap();
+    document.querySelectorAll(".vurgu").forEach(el => el.classList.remove("vurgu"));
+    if (a.vurgu) $(a.vurgu).classList.add("vurgu");
+    $("rehber").innerHTML = a.metin + `<small>${i + 1} / ${adimlar.length}   ·   → sonraki   ← önceki</small>`;
+    $("rehber").style.display = "block";
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); goster(i + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); goster(i - 1); }
+  });
+  goster(0);
+}
 </script>
 </body>
 </html>
