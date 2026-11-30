@@ -1,5 +1,7 @@
 # K3 Video Senaryosu (en fazla 3 dakika)
 
+**Çekilen video:** https://youtu.be/0Bc8aOPbpl8
+
 **Amaç:** Seviye 1'in çalıştığını göstermek: bir kurulumu canlı izle, ağacını çiz, panoda incele.
 
 ## Kolay yol: tek komutluk demo (`tools/demo.sh`)

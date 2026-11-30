@@ -47,7 +47,7 @@ eBPF programı yüklemek root yetkisi istediği için collector `sudo` ile çal�
 |---|---|---|
 | K1: Öneri | 12.11 | [docs/K1-oneri.md](docs/K1-oneri.md) |
 | K2: Ortam ve ilk ölçüm | 26.11 | [docs/K2-olcum.md](docs/K2-olcum.md) |
-| K3: Çalışan çekirdek (v0.5) | 10.12 | [docs/K3-ara-rapor.md](docs/K3-ara-rapor.md), [video senaryosu](docs/K3-video.md) |
+| K3: Çalışan çekirdek (v0.5) | 10.12 | [docs/K3-ara-rapor.md](docs/K3-ara-rapor.md), **[demo videosu](https://youtu.be/0Bc8aOPbpl8)**, [video senaryosu](docs/K3-video.md) |
 | K4–K5: Final | — | yapılacak |
 
 ## Üretken yapay zekâ kullanım beyanı

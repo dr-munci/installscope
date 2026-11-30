@@ -2,6 +2,7 @@
 
 **Proje:** 010 · eBPF Gözlem Panosu: Bir Kurulum Sisteme Ne Yapar?
 **Teslim:** 10.12 · **Sürüm:** `v0.5` · **Depo:** https://github.com/dr-munci/installscope
+**Demo videosu:** https://youtu.be/0Bc8aOPbpl8
 
 ## 1. Özet
 
