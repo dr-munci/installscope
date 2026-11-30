@@ -73,3 +73,4 @@ Bu projede üretken yapay zekâ (Anthropic Claude, Claude Code aracılığıyla)
 | W49 | `dashboard/index.html` | pano kodu ve yorumları; gerçek kayıtla tarayıcıda denendi; VM'de kullanım ve video tarafımdan |
 | W49 | `docs/K3-ara-rapor.md`, `docs/K3-video.md` | rapor ve video senaryosu taslağı; video kaydı, sayıların kontrolü ve son metin tarafımdan |
 | W49 | `tools/demo.sh`, `tools/pano_gom.py` | demo betiği ve gömme aracı taslağı; video kaydı kendi VM'imde tarafımdan |
+| W49 | `bench/m2_karsilastir.py`, `bench/is_strace.py`, `bench/is_proc.py`, `bench/yoneticiler.py` | ölçüm ve doğrulama betiklerinin taslağı; ayrıştırıcılar test edildi; VM'de çalıştırma ve sonuçların yorumu tarafımdan |

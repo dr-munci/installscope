@@ -7,7 +7,10 @@
 | `m1_maliyet.py` | **M1** İzleme maliyeti: aynı kurulum, izleme kapalı / açık |
 | `m1_ozet.py` | Var olan M1 CSV'lerini yeniden özetler (root gerekmez) |
 | `istatistik.py` | Medyan, Welch t-testi, p değeri (yalnızca standart kütüphane) |
-| (H6) | **M2** npm, pip, apt karşılaştırması: process, dosya, bağlantı sayısı ve ağaç derinliği |
+| `m2_karsilastir.py` | **M2** npm, pip, apt karşılaştırması: process, dosya, yazılan dosya, bağlantı, ağaç derinliği |
+| `is_strace.py` | **İS kanıtı 1:** eBPF ve strace aynı çalıştırmada execve/openat/connect sayar |
+| `is_proc.py` | **İS kanıtı 2:** ağaçtaki ebeveynler `/proc/<pid>/status` PPid ile karşılaştırılır |
+| `yoneticiler.py` | Üç yönetici için temiz başlangıç ve kurulum komutu (ortak) |
 | (H7) | **M3** (opsiyonel) yük altında olay kaybı |
 
 ## M1 – İzleme maliyeti
@@ -44,3 +47,24 @@ Isınma etkisi gerçek: ilk tekrar çıkarılınca iki kaynakta da maliyet ~%11�
 **Bilinen geçerlilik tehditleri:** açık modda eBPF derlemesi ölçümden hemen önce çalışır ve bazı dosyaları önbelleğe alabilir; ağ modunda PyPI/CDN gecikmesi tekrarlar arasında değişir.
 
 Çıktı: `sonuclar/m1_<kaynak>_<tarih>.csv` (ham), `_ozet.txt` (ortalama, std, maliyet %), `_ortam.txt` (çekirdek, bcc, Python, CPU, ayar).
+
+## M2 – Kurulum karşılaştırması
+
+```bash
+sudo apt install -y npm                     # npm yoksa (bir kez)
+sudo python3 bench/m2_karsilastir.py        # pip, npm, apt; 5'er tekrar, sırayla karışık
+```
+
+| Yönetici | Paket | Temiz başlangıç |
+|---|---|---|
+| pip | requests | yeni venv, `--no-cache-dir` |
+| npm | express | boş proje dizini, `npm cache clean --force` |
+| apt | cowsay | `apt-get remove --purge`, `autoremove`, `apt-get clean` (.deb önbelleği silinir) |
+
+Ölçülenler (her kaydın ağacından): process sayısı, ağaç derinliği, farklı dosya, **yazılan** farklı dosya (yazma amaçlı ve başarılı açma), farklı bağlantı, exec/open/connect sayısı, süre, kayıp olay. Çıktı: `sonuclar/m2_<tarih>.csv`, `_ozet.md` (ortalama ± std) ve her yöneticinin bir örnek kaydı (`m2_ornek_<yönetici>.jsonl`, panoda açılabilir).
+
+## İS kanıtı
+
+**1. strace ile aynı çalıştırma** (`sudo python3 bench/is_strace.py pip|npm|apt|python`): komut `strace -f` altında, strace de collector altında çalışır; iki araç aynı process'lerin aynı çağrılarını görür. Karşılaştırma strace'in izlediği alt ağaç üzerinden yapılır: başarılı `execve`, tüm `openat`, AF_INET/AF_INET6 `connect`. strace'in bölünmüş satırları (`<unfinished ...>` / `resumed`) her çağrı bir kez sayılacak şekilde işlenir.
+
+**2. /proc ile ağaç doğrulaması** (`sudo python3 bench/is_proc.py pip|npm|apt`): kurulum sürerken `/proc` ~2 ms aralıkla taranır, yeni her process'in ilk görüldüğü andaki `PPid` değeri kaydedilir ve ağaçtaki ebeveyniyle karşılaştırılır. Birkaç ms yaşayan process'ler taramalar arasında kaçabilir; bunlar ayrıca raporlanır (eBPF'in /proc taramasına üstünlüğü de budur).
