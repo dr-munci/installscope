@@ -68,3 +68,36 @@ sudo python3 bench/m2_karsilastir.py        # pip, npm, apt; 5'er tekrar, sıray
 **1. strace ile aynı çalıştırma** (`sudo python3 bench/is_strace.py pip|npm|apt|python`): komut `strace -f` altında, strace de collector altında çalışır; iki araç aynı process'lerin aynı çağrılarını görür. Karşılaştırma strace'in izlediği alt ağaç üzerinden yapılır: başarılı `execve`, tüm `openat`, AF_INET/AF_INET6 `connect`. strace'in bölünmüş satırları (`<unfinished ...>` / `resumed`) her çağrı bir kez sayılacak şekilde işlenir.
 
 **2. /proc ile ağaç doğrulaması** (`sudo python3 bench/is_proc.py pip|npm|apt`): kurulum sürerken `/proc` ~2 ms aralıkla taranır, yeni her process'in ilk görüldüğü andaki `PPid` değeri kaydedilir ve ağaçtaki ebeveyniyle karşılaştırılır. Birkaç ms yaşayan process'ler taramalar arasında kaçabilir; bunlar ayrıca raporlanır (eBPF'in /proc taramasına üstünlüğü de budur).
+
+### M2 sonuçları (30.11, 5'er tekrar)
+
+| büyüklük | pip (requests) | npm (express) | apt (cowsay) |
+|---|---|---|---|
+| process | 13 | 1 | 62 |
+| ağaç derinliği | 4 | 1 | 6 |
+| farklı dosya | 881 | 1859 | 2757 |
+| yazılan farklı dosya | 229 | 830 | 110 |
+| farklı bağlantı | 9 | 26 | 5 |
+| süre (s) | 5,2 ± 0,8 | 5,2 ± 0,2 | 14,2 ± 0,8 |
+
+Olay sayıları 5 tekrarda birebir aynı (std 0); yalnızca apt'nin connect sayısı 7,4 ± 0,5. Ham veri: `sonuclar/m2_20261130_1906.csv`, örnek kayıtlar: `sonuclar/m2_ornek_*.jsonl`.
+
+**Gözlemler:**
+- **npm tek process:** indirme ve açma Node.js içinde; `express`'in kurulum betiği yok. 2 exec = `npm` betiği → `env` → `node` (aynı PID). En çok yazan (830 dosya, `node_modules`) ve en çok bağlanan (26) yönetici.
+- **apt 62 process, derinlik 6:**
+  - indirme ayrı `http` yöntem process'lerinde (apt bunları normalde yetkisiz `_apt` kullanıcısıyla çalıştırır; ayrıcalık ayrımı),
+  - `dpkg-preconfigure → apt-extracttemplates` (debconf soruları kurulumdan önce),
+  - asıl `dpkg` 4143 açma; `.deb` bir arşiv içinde arşiv olduğu için `dpkg-deb → tar`,
+  - tetikleyici: `man-db.postinst → mandb` (kılavuz dizini yeniden kuruluyor),
+  - kurulum sonrası kancalar: `gdbus` (masaüstüne bildirim), `update-motd-updates-available → apt-check` (giriş mesajındaki güncelleme sayısı).
+  Küçük bir paket, kurulumla doğrudan ilgisi olmayan sistem betiklerini tetikliyor.
+- **pip** arada: kendisi kuruyor, yalnızca `lsb_release` ve `uname` çalıştırıyor (User-Agent için).
+
+### İS kanıtı sonuçları (30.11)
+
+| | strace | eBPF | fark |
+|---|---|---|---|
+| python: execve / openat / connect | 1 / 87 / 0 | 1 / 87 / 0 | 0 |
+| pip: execve / openat / connect | 9 / 1130 / 20 | 9 / 1130 / 20 | 0 |
+
+`/proc` PPid doğrulaması (pip): ağaçtaki 12 process'in 12'si yakalandı, **12 / 12 eşleşti**.

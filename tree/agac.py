@@ -150,7 +150,10 @@ def kur(yol):
     agaci_kur(dugumler, kok)
 
     t0 = olaylar[0]["ts_ns"] if olaylar else 0
-    kayip = sum(k.get("detail", 0) for k in kayitlar if k.get("type") == "lost")
+    # Kayıp: collector'ın çekirdek sayacı ('end' satırındaki "dusen") kesindir;
+    # eski kayıtlarda yoksa "lost" bildirimlerinin toplamını kullanırız.
+    kayip_bildirim = sum(k.get("detail", 0) for k in kayitlar if k.get("type") == "lost")
+    kayip = son.get("dusen", kayip_bildirim)
     tum_dosyalar = set().union(*(d["dosyalar"] for d in dugumler.values()))
     tum_baglantilar = set().union(*(d["baglantilar"] for d in dugumler.values()))
 

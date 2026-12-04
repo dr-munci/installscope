@@ -173,6 +173,32 @@ def cocugu_durdur(pid, bekle_s=5):
     return os.waitpid(pid, 0)[1]
 
 
+def bpf_istatistik(b):
+    """Her eBPF programının çekirdekteki sayaçlarını /proc/self/fdinfo'dan okur.
+
+    Neden: perf buffer'ın "lost" sayacı yalnızca tampona sığmayan olayları sayar.
+    Çekirdek bir eBPF programını hiç çalıştırmadan atlarsa (ör. aynı CPU'da başka
+    bir izleme programı o anda çalışıyorsa; "recursion" koruması), o olay hiç
+    üretilmez ve "lost"ta görünmez. Çekirdek bu atlamaları her program için
+    recursion_misses sayacında tutar; program dosya tanımlayıcısının fdinfo'sunda
+    okunabilir. run_cnt yalnızca kernel.bpf_stats_enabled=1 iken sayılır.
+    Döner: {program_adı: {"calisma": run_cnt, "atlanan": recursion_misses}}
+    """
+    sonuc = {}
+    for ad, fn in b.funcs.items():
+        try:
+            with open(f"/proc/self/fdinfo/{fn.fd}", encoding="utf-8") as f:
+                alan = dict(satir.split(":", 1) for satir in f if ":" in satir)
+        except OSError:
+            continue
+        kisa = ad.decode() if isinstance(ad, bytes) else str(ad)
+        sonuc[kisa.replace("tracepoint__", "")] = {
+            "calisma": int(alan.get("run_cnt", "0").strip() or 0),
+            "atlanan": int(alan.get("recursion_misses", "0").strip() or 0),
+        }
+    return sonuc
+
+
 def sigterm_geldi(signum, cerceve):
     """SIGTERM'i Ctrl+C gibi ele almak için KeyboardInterrupt'a çevirir."""
     raise KeyboardInterrupt
@@ -211,19 +237,30 @@ class Yazici:
     Neden her satırda flush: collector kill -9 ile öldürülürse (KG1) Python'un
     tamponunda bekleyen satırlar kaybolur. flush ile her olay anında çekirdeğe
     (sayfa önbelleğine) geçer; en kötü ihtimalle yalnızca son satır yarım kalır.
+
+    Yazma hatası (ör. disk dolu, KG2) burada yalnızca KAYDEDİLİR, program burada
+    bitirilmez. Neden: yaz() çoğunlukla perf buffer'ın geri çağırma fonksiyonu
+    içinden çağrılır; o fonksiyonu C kodu (ctypes) çağırdığı için içinde atılan
+    istisnalar (sys.exit dahil) yutulur, program devam ederdi. Ana döngü her
+    turda self.hata'ya bakıp izlenen komutu durdurur ve çıkar.
     """
 
     def __init__(self, yol):
         self.f = open(yol, "w", encoding="utf-8")
+        self.hata = None  # ilk yazma hatasının açıklaması (ör. "No space left on device")
 
     def yaz(self, sozluk):
+        if self.hata:
+            return  # dosya artık yazılamıyor; tekrar denemenin anlamı yok
         try:
             self.f.write(json.dumps(sozluk, ensure_ascii=False) + "\n")
             self.f.flush()
         except OSError as e:  # ör. disk dolu (KG2)
-            print(f"HATA: çıktı dosyasına yazılamadı ({e.strerror}). "
-                  "Disk dolu olabilir; izleme durduruluyor.", file=sys.stderr)
-            sys.exit(2)
+            self.hata = e.strerror or str(e)
+            try:
+                self.f.close()  # tampondaki yarım satırı yazmaya çalışır; o da başarısız olur
+            except OSError:
+                pass
 
 
 def main():
@@ -271,6 +308,12 @@ def main():
     try:
         while True:
             b.perf_buffer_poll(timeout=100)  # en fazla 100 ms bekle
+            if yazici.hata:  # KG2: kayıt yazılamıyorsa izlemenin anlamı yok
+                signal.signal(signal.SIGINT, signal.SIG_IGN)
+                cocugu_durdur(kok)
+                hata(f"çıktı dosyasına yazılamadı ({yazici.hata}): {a.cikti}. "
+                     "Disk dolu olabilir; izlenen komut durduruldu. "
+                     "Dosyadaki satırlar o ana kadarki olaylardır.", 2)
             bitti, durum = os.waitpid(kok, os.WNOHANG)
             if bitti:
                 break
@@ -285,11 +328,17 @@ def main():
     b.perf_buffer_poll(timeout=200)  # tamponda kalan son olayları da al
 
     kod = os.waitstatus_to_exitcode(durum)
+    istatistik = bpf_istatistik(b)
+    atlanan = sum(v["atlanan"] for v in istatistik.values())
+    # Tampona sığmayan olaylar: çekirdekteki CPU başına sayaçların toplamı (kesin sayı).
+    # "lost" satırları ise çekirdeğin geç gelen bildirimleridir; ikisi farklı olabilir.
+    dusen = b["dusen"].sum(0).value
     yazici.yaz({"type": "end", "pid": kok, "detail": kod, "lost": kayip[0],
-                "sure_s": round(sure_s, 3), "durduruldu": durduruldu})
-    print(f"bitti: çıkış kodu {kod}, süre {sure_s:.2f} s, kaybolan olay "
-          f"{kayip[0]}, çıktı {a.cikti}" + (" (durduruldu)" if durduruldu else ""),
-          file=sys.stderr)
+                "sure_s": round(sure_s, 3), "durduruldu": durduruldu,
+                "dusen": dusen, "bpf": istatistik, "atlanan": atlanan})
+    print(f"bitti: çıkış kodu {kod}, süre {sure_s:.2f} s, kaybolan olay {dusen} "
+          f"(LOST bildirimi {kayip[0]}), çekirdekte atlanan {atlanan}, çıktı {a.cikti}"
+          + (" (durduruldu)" if durduruldu else ""), file=sys.stderr)
 
 
 if __name__ == "__main__":

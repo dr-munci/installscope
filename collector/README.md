@@ -28,8 +28,14 @@ sudo python3 collector/collector.py --root -o apt.jsonl -- apt-get install -y co
 - `fork` olayları her zaman yazılır (W49): ağacın iskeleti, exec etmeyen process'leri (alt kabuklar) ağaca bağlar. `pid` doğan process, `ppid` onu doğuran.
 - `perf_sayfa`: CPU başına perf buffer boyutu (sayfa, 2'nin kuvveti). Büyüdükçe kayıp azalır, bellek artar.
 - Başka dosya: `--ayar yol.json`.
+- Yazma hatası (disk dolu, KG2): hata kaydedilir, ana döngü izlenen komutu durdurup kod 2 ile çıkar (perf buffer geri çağırmasındaki istisnalar ctypes tarafından yutulduğu için orada `sys.exit` kullanılamaz).
 - Dosya yoksa, bozuksa, bilinmeyen tip ya da geçersiz sayfa sayısı varsa anlamlı bir mesajla çıkış kodu 3.
 - **KG5 (`chmod 000`):** collector root çalıştığı için `open()` izin hatası vermez (root `CAP_DAC_OVERRIDE` ile izinleri atlar). Bu yüzden sahibin okuma bitini kendimiz denetleyip dosyayı reddediyoruz.
+
+## Kayıp sayımı
+- `dusen` (`end` satırında): tampon dolu olduğu için `perf_submit`'i başarısız olan olay sayısı; eBPF programı çekirdekte CPU başına sayar. **Kesin sayı budur.**
+- `lost` satırları: çekirdeğin aynı kayıpları sonradan bildirmesi. Bildirim ancak bir sonraki olay yazılırken eklendiği için iz bitince eksik kalabilir (KG6: 46 000 kayıp, 0 bildirim).
+- `atlanan` / `bpf`: her eBPF programının çekirdekteki `run_cnt` ve `recursion_misses` sayaçları (`/proc/self/fdinfo`).
 
 ## Durdurma
 
@@ -51,7 +57,7 @@ Ctrl+C ya da `kill <collector pid>` (SIGTERM) gelirse collector izlenen komuta �
 {"ts_ns": 789, "pid": 4501, "ppid": 4500, "comm": "pip", "type": "connect", "detail": "151.101.0.223:443"}
 {"ts_ns": 800, "pid": 4530, "ppid": 4501, "comm": "pip", "type": "fork", "detail": ""}
 {"type": "lost", "detail": 12}
-{"type": "end", "pid": 4501, "detail": 0, "lost": 12, "sure_s": 4.21, "durduruldu": false}
+{"type": "end", "pid": 4501, "detail": 0, "lost": 12, "sure_s": 4.21, "durduruldu": false, "dusen": 12, "atlanan": 0, "bpf": {...}}
 ```
 
 ## Sınırlar (bilerek)

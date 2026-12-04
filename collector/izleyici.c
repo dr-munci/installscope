@@ -38,6 +38,7 @@ struct olay {
 BPF_PERF_OUTPUT(olaylar);                 // kullanıcı alanına olay kanalı
 BPF_HASH(izlenen, u32, u32, 16384);       // kurulum ağacındaki PID'ler
 BPF_PERCPU_ARRAY(tampon, struct olay, 1); // olayı hazırlamak için çalışma alanı
+BPF_PERCPU_ARRAY(dusen, u64, 1);          // tampona sığmadığı için düşen olay sayısı
 // Neden tampon: struct olay ~330 bayt. eBPF yığını 512 bayt ile sınırlı;
 // olayı yığında değil CPU başına ayrılmış bu alanda hazırlamak daha güvenli.
 
@@ -49,6 +50,21 @@ static inline int izleniyor_mu(void) {
 
 // Boş bir olay kaydı hazırlar ve ortak alanları (zaman, pid, ppid, ad) doldurur.
 // ppid'i çekirdekten okuyoruz: kısa ömürlü process bitince /proc/<pid> kaybolur.
+// Olayı perf buffer'a gönderir; tampon doluysa düşen olayı kendimiz sayarız.
+// Neden kendi sayacımız: çekirdek düşen olayları kullanıcı alanına bir "LOST"
+// kaydıyla bildirir, ama bu kaydı ancak tamponda yeniden yer açılıp bir sonraki
+// olay yazılırken ekler. İzlenen komut bitip yeni olay gelmezse LOST kaydı hiç
+// yazılmaz ve kayıp görünmez (KG6'da 46 000 olay böyle kayboldu, "0 kayıp"
+// raporlandı). perf_submit'in dönüş değeri ise anında ve kesin.
+static inline void gonder(void *ctx, struct olay *o) {
+    if (olaylar.perf_submit(ctx, o, sizeof(*o)) < 0) {
+        u32 sifir = 0;
+        u64 *n = dusen.lookup(&sifir);
+        if (n)
+            (*n)++;  // CPU başına ayrı sayaç olduğu için kilit gerekmez
+    }
+}
+
 static inline struct olay *olay_baslat(u32 tip) {
     u32 sifir = 0;
     struct olay *o = tampon.lookup(&sifir);
@@ -86,7 +102,7 @@ TRACEPOINT_PROBE(sched, sched_process_fork) {
         return 0;
     o->pid = cocuk;                                // doğan process
     o->ppid = bpf_get_current_pid_tgid() >> 32;    // onu doğuran process (tgid)
-    olaylar.perf_submit(args, o, sizeof(*o));
+    gonder(args, o);
     return 0;
 }
 
@@ -113,7 +129,7 @@ TRACEPOINT_PROBE(sched, sched_process_exec) {
     if (!o)
         return 0;
     TP_DATA_LOC_READ_STR(o->detay, filename, sizeof(o->detay));
-    olaylar.perf_submit(args, o, sizeof(*o));
+    gonder(args, o);
     return 0;
 }
 #endif
@@ -173,7 +189,7 @@ TRACEPOINT_PROBE(raw_syscalls, sys_exit) {
         o->bayrak = i->bayrak;
         o->sonuc = args->ret;
         bpf_probe_read_user_str(&o->detay, sizeof(o->detay), (const char *)i->dosya);
-        olaylar.perf_submit(args, o, sizeof(*o));
+        gonder(args, o);
     }
     acik_istek.delete(&tid);
     return 0;
@@ -201,7 +217,7 @@ TRACEPOINT_PROBE(syscalls, sys_enter_connect) {
         bpf_probe_read_user(&o->adres, 4, sa + 4);   // sin_addr
     else
         bpf_probe_read_user(&o->adres, 16, sa + 8);  // sin6_addr
-    olaylar.perf_submit(args, o, sizeof(*o));
+    gonder(args, o);
     return 0;
 }
 #endif
