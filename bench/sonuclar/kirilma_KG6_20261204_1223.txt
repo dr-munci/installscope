@@ -1,0 +1,18 @@
+== KG6 · 04.12.2026 12:23 · çekirdek 7.0.0-43-generic
+
+[1;36m--- referans[0m
+bitti: çıkış kodu 0, süre 14.76 s, kaybolan olay 0, çıktı /home/vboxuser/.installscope_kirilma/kg6_referans.jsonl
+satır: 50055, geçerli JSON: 50055, bozuk: 0, son satır tam
+'end' satırı: var · çıkış kodu 0 · süre 14.756 s · durduruldu False
+olaylar: exec 1, open 50052, connect 0, fork 0 · collector'ın raporladığı kayıp: 0
+beklenen en az 50000 open (yük) → yakalanan 50052, eksik 0
+
+[1;36m--- nice19_yuk[0m
+renice: 8498 (process ID) eski öncelik 0, yeni öncelik 19
+bitti: çıkış kodu 0, süre 12.67 s, kaybolan olay 0, çıktı /home/vboxuser/.installscope_kirilma/kg6_nice19_yuk.jsonl
+satır: 3122, geçerli JSON: 3122, bozuk: 0, son satır tam
+'end' satırı: var · çıkış kodu 0 · süre 12.672 s · durduruldu False
+olaylar: exec 1, open 3119, connect 0, fork 0 · collector'ın raporladığı kayıp: 0
+beklenen en az 50000 open (yük) → yakalanan 3119, eksik 46881
+
+sonuç dosyası: bench/sonuclar/kirilma_KG6_20261204_1223.txt

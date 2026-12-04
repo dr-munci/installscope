@@ -1,0 +1,20 @@
+== KG6 · 04.12.2026 12:42 · çekirdek 7.0.0-43-generic
+
+[1;36m--- referans[0m
+bitti: çıkış kodu 0, süre 15.08 s, kaybolan olay 0, çekirdekte atlanan (recursion_misses) 0, çıktı /home/vboxuser/.installscope_kirilma/kg6_referans.jsonl
+satır: 50055, geçerli JSON: 50055, bozuk: 0, son satır tam
+'end' satırı: var · çıkış kodu 0 · süre 15.078 s · durduruldu False
+olaylar: exec 1, open 50052, connect 0, fork 0 · collector'ın raporladığı kayıp: 0
+çekirdekte atlanan program çalıştırması (recursion_misses): 0 · raw_syscalls__sys_enter: 0 atlandı / 376156 çalıştı, raw_syscalls__sys_exit: 0 atlandı / 376154 çalıştı, sched__sched_process_exec: 0 atlandı / 2 çalıştı, sched__sched_process_exit: 0 atlandı / 14 çalıştı, sched__sched_process_fork: 0 atlandı / 2 çalıştı, syscalls__sys_enter_connect: 0 atlandı / 9 çalıştı
+beklenen en az 50000 open (yük) → yakalanan 50052, eksik 0
+
+[1;36m--- nice19_yuk[0m
+renice: 8917 (process ID) eski öncelik 0, yeni öncelik 19
+bitti: çıkış kodu 0, süre 4.15 s, kaybolan olay 0, çekirdekte atlanan (recursion_misses) 0, çıktı /home/vboxuser/.installscope_kirilma/kg6_nice19_yuk.jsonl
+satır: 3508, geçerli JSON: 3508, bozuk: 0, son satır tam
+'end' satırı: var · çıkış kodu 0 · süre 4.147 s · durduruldu False
+olaylar: exec 1, open 3505, connect 0, fork 0 · collector'ın raporladığı kayıp: 0
+çekirdekte atlanan program çalıştırması (recursion_misses): 0 · raw_syscalls__sys_enter: 0 atlandı / 12624900 çalıştı, raw_syscalls__sys_exit: 0 atlandı / 12623829 çalıştı, sched__sched_process_exec: 0 atlandı / 4 çalıştı, sched__sched_process_exit: 0 atlandı / 5 çalıştı, sched__sched_process_fork: 0 atlandı / 4 çalıştı, syscalls__sys_enter_connect: 0 atlandı / 9 çalıştı
+beklenen en az 50000 open (yük) → yakalanan 3505, eksik 46495
+
+sonuç dosyası: bench/sonuclar/kirilma_KG6_20261204_1242.txt

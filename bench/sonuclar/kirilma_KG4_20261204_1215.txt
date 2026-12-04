@@ -1,0 +1,37 @@
+== KG4 · 04.12.2026 12:15 · çekirdek 7.0.0-43-generic
+
+[1;36m--- referans[0m
+bitti: çıkış kodu 0, süre 16.51 s, kaybolan olay 0, çıktı /home/vboxuser/.installscope_kirilma/kg4_referans.jsonl
+satır: 50055, geçerli JSON: 50055, bozuk: 0, son satır tam
+'end' satırı: var · çıkış kodu 0 · süre 16.508 s · durduruldu False
+olaylar: exec 1, open 50052, connect 0, fork 0 · collector'ın raporladığı kayıp: 0
+beklenen en az 50000 open (yük) → yakalanan 50052, eksik 0
+
+[1;36m--- cpu20[0m
+bitti: çıkış kodu 0, süre 102.39 s, kaybolan olay 0, çıktı /home/vboxuser/.installscope_kirilma/kg4_cpu20.jsonl
+satır: 50055, geçerli JSON: 50055, bozuk: 0, son satır tam
+'end' satırı: var · çıkış kodu 0 · süre 102.392 s · durduruldu False
+olaylar: exec 1, open 50052, connect 0, fork 0 · collector'ın raporladığı kayıp: 0
+beklenen en az 50000 open (yük) → yakalanan 50052, eksik 0
+
+[1;36m--- cpu20_kucuk_tampon[0m
+bitti: çıkış kodu 0, süre 54.85 s, kaybolan olay 25516, çıktı /home/vboxuser/.installscope_kirilma/kg4_cpu20_kucuk_tampon.jsonl
+satır: 23733, geçerli JSON: 23733, bozuk: 0, son satır tam
+'end' satırı: var · çıkış kodu 0 · süre 54.848 s · durduruldu False
+olaylar: exec 1, open 23718, connect 0, fork 0 · collector'ın raporladığı kayıp: 25516
+beklenen en az 50000 open (yük) → yakalanan 23718, eksik 26282
+
+[1;36m--- rakip yük: her CPU için 2 meşgul döngü + küçük tampon[0m
+
+[1;36m--- rakip_kucuk_tampon[0m
+bitti: çıkış kodu 0, süre 25.11 s, kaybolan olay 0, çıktı /home/vboxuser/.installscope_kirilma/kg4_rakip_kucuk_tampon.jsonl
+satır: 107, geçerli JSON: 107, bozuk: 0, son satır tam
+'end' satırı: var · çıkış kodu 0 · süre 25.107 s · durduruldu False
+olaylar: exec 1, open 104, connect 0, fork 0 · collector'ın raporladığı kayıp: 0
+beklenen en az 50000 open (yük) → yakalanan 104, eksik 49896
+
+[1;36m--- Panoda görmek için[0m
+python3 tree/agac.py /home/vboxuser/.installscope_kirilma/kg4_cpu20_kucuk_tampon.jsonl -o /home/vboxuser/.installscope_kirilma/kg4_agac.json
+python3 tools/pano_gom.py /home/vboxuser/.installscope_kirilma/kg4_agac.json dashboard/demo.html && firefox dashboard/demo.html
+
+sonuç dosyası: bench/sonuclar/kirilma_KG4_20261204_1215.txt

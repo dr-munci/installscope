@@ -1,0 +1,14 @@
+== KG5 · 04.12.2026 12:13 · çekirdek 7.0.0-43-generic
+
+[1;36m--- 1) chmod 000 ayar.json[0m
+---------- 1 vboxuser vboxuser 66 Nov 16 10:58 /home/vboxuser/installscope/collector/ayar.json
+root olarak cat ile okunabiliyor mu? evet  (CAP_DAC_OVERRIDE)
+
+[1;36m--- 2) collector[0m
+HATA: Ayar dosyası okunamıyor: /home/vboxuser/installscope/collector/ayar.json (izinler: ----------). Düzeltmek için: chmod 644 /home/vboxuser/installscope/collector/ayar.json
+çıkış kodu: 3 (3 bekleniyor)
+
+[1;36m--- 3) İzin geri verildi[0m
+-rw-r--r-- 1 vboxuser vboxuser 66 Nov 16 10:58 /home/vboxuser/installscope/collector/ayar.json
+
+sonuç dosyası: bench/sonuclar/kirilma_KG5_20261204_1213.txt

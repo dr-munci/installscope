@@ -1,0 +1,45 @@
+== KG4 · 04.12.2026 12:52 · çekirdek 7.0.0-43-generic
+
+[1;36m--- referans[0m
+bitti: çıkış kodu 0, süre 15.08 s, kaybolan olay 0 (LOST bildirimi 0), çekirdekte atlanan 0, çıktı /home/vboxuser/.installscope_kirilma/kg4_referans.jsonl
+satır: 50055, geçerli JSON: 50055, bozuk: 0, son satır tam
+'end' satırı: var · çıkış kodu 0 · süre 15.084 s · durduruldu False
+olaylar: exec 1, open 50052, connect 0, fork 0 · collector'ın raporladığı kayıp: 0
+tampona sığmayan olay (çekirdek sayacı, kesin): 0
+çekirdekte atlanan program çalıştırması (recursion_misses): 0 · raw_syscalls__sys_enter: 0 atlandı / 381747 çalıştı, raw_syscalls__sys_exit: 0 atlandı / 381679 çalıştı, sched__sched_process_exec: 0 atlandı / 1 çalıştı, sched__sched_process_exit: 0 atlandı / 10 çalıştı, sched__sched_process_fork: 0 atlandı / 3 çalıştı, syscalls__sys_enter_connect: 0 atlandı / 19 çalıştı
+beklenen en az 50000 open (yük) → yakalanan 50052, eksik 0
+
+[1;36m--- cpu20[0m
+bitti: çıkış kodu 0, süre 134.66 s, kaybolan olay 0 (LOST bildirimi 0), çekirdekte atlanan 0, çıktı /home/vboxuser/.installscope_kirilma/kg4_cpu20.jsonl
+satır: 50055, geçerli JSON: 50055, bozuk: 0, son satır tam
+'end' satırı: var · çıkış kodu 0 · süre 134.663 s · durduruldu False
+olaylar: exec 1, open 50052, connect 0, fork 0 · collector'ın raporladığı kayıp: 0
+tampona sığmayan olay (çekirdek sayacı, kesin): 0
+çekirdekte atlanan program çalıştırması (recursion_misses): 0 · raw_syscalls__sys_enter: 0 atlandı / 489081 çalıştı, raw_syscalls__sys_exit: 0 atlandı / 488724 çalıştı, sched__sched_process_exec: 0 atlandı / 1 çalıştı, sched__sched_process_exit: 0 atlandı / 21 çalıştı, sched__sched_process_fork: 0 atlandı / 12 çalıştı, syscalls__sys_enter_connect: 0 atlandı / 48 çalıştı
+beklenen en az 50000 open (yük) → yakalanan 50052, eksik 0
+
+[1;36m--- cpu20_kucuk_tampon[0m
+bitti: çıkış kodu 0, süre 43.98 s, kaybolan olay 39101 (LOST bildirimi 33898), çekirdekte atlanan 0, çıktı /home/vboxuser/.installscope_kirilma/kg4_cpu20_kucuk_tampon.jsonl
+satır: 10962, geçerli JSON: 10962, bozuk: 0, son satır tam
+'end' satırı: var · çıkış kodu 0 · süre 43.982 s · durduruldu False
+olaylar: exec 1, open 10951, connect 0, fork 0 · collector'ın raporladığı kayıp: 33898
+tampona sığmayan olay (çekirdek sayacı, kesin): 39101
+çekirdekte atlanan program çalıştırması (recursion_misses): 0 · raw_syscalls__sys_enter: 0 atlandı / 265362 çalıştı, raw_syscalls__sys_exit: 0 atlandı / 263171 çalıştı, sched__sched_process_exec: 0 atlandı / 1 çalıştı, sched__sched_process_exit: 0 atlandı / 11 çalıştı, sched__sched_process_fork: 0 atlandı / 10 çalıştı, syscalls__sys_enter_connect: 0 atlandı / 44 çalıştı
+beklenen en az 50000 open (yük) → yakalanan 10951, eksik 39049
+
+[1;36m--- rakip yük: her CPU için 2 meşgul döngü + küçük tampon[0m
+
+[1;36m--- rakip_kucuk_tampon[0m
+bitti: çıkış kodu 0, süre 1.72 s, kaybolan olay 47464 (LOST bildirimi 11172), çekirdekte atlanan 0, çıktı /home/vboxuser/.installscope_kirilma/kg4_rakip_kucuk_tampon.jsonl
+satır: 2592, geçerli JSON: 2592, bozuk: 0, son satır tam
+'end' satırı: var · çıkış kodu 0 · süre 1.72 s · durduruldu False
+olaylar: exec 1, open 2588, connect 0, fork 0 · collector'ın raporladığı kayıp: 11172
+tampona sığmayan olay (çekirdek sayacı, kesin): 47464
+çekirdekte atlanan program çalıştırması (recursion_misses): 0 · raw_syscalls__sys_enter: 0 atlandı / 10186289 çalıştı, raw_syscalls__sys_exit: 0 atlandı / 10182763 çalıştı, sched__sched_process_exec: 0 atlandı / 1 çalıştı, sched__sched_process_exit: 0 atlandı / 3 çalıştı, sched__sched_process_fork: 0 atlandı / 1 çalıştı, syscalls__sys_enter_connect: 0 atlandı / 9 çalıştı
+beklenen en az 50000 open (yük) → yakalanan 2588, eksik 47412
+
+[1;36m--- Panoda görmek için[0m
+python3 tree/agac.py /home/vboxuser/.installscope_kirilma/kg4_cpu20_kucuk_tampon.jsonl -o /home/vboxuser/.installscope_kirilma/kg4_agac.json
+python3 tools/pano_gom.py /home/vboxuser/.installscope_kirilma/kg4_agac.json dashboard/demo.html && firefox dashboard/demo.html
+
+sonuç dosyası: bench/sonuclar/kirilma_KG4_20261204_1252.txt

@@ -1,0 +1,22 @@
+== KG2 · 04.12.2026 12:14 · çekirdek 7.0.0-43-generic
+
+[1;36m--- 1) 512 KB'lık tmpfs'e kayıt yaz, yük büyük (100000 açma ≈ 15 MB kayıt)[0m
+tmpfs           512K     0  512K        0% /mnt/installscope_kg2
+Traceback (most recent call last):
+  File "/home/vboxuser/installscope/bench/kirilma/yuk_ac.py", line 26, in <module>
+    with open(yol, "rb"):
+         ~~~~^^^^^^^^^^^
+KeyboardInterrupt
+HATA: çıktı dosyasına yazılamadı (No space left on device): /mnt/installscope_kg2/kayit.jsonl. Disk dolu olabilir; izlenen komut durduruldu. Dosyadaki satırlar o ana kadarki olaylardır.
+collector çıkış kodu: 2 (2 bekleniyor)
+
+[1;36m--- 2) Disk ve kayıt[0m
+tmpfs           512K  512K     0      100% /mnt/installscope_kg2
+satır: 3312, geçerli JSON: 3312, bozuk: 1, son satır YARIM
+'end' satırı: YOK (collector sonuna gelemedi)
+olaylar: exec 1, open 3310, connect 0, fork 0 · collector'ın raporladığı kayıp: 0
+
+[1;36m--- 3) İzlenen komut durduruldu mu?[0m
+yuk_ac.py çalışmıyor ✓
+
+sonuç dosyası: bench/sonuclar/kirilma_KG2_20261204_1214.txt

@@ -1,0 +1,28 @@
+== KG1 · 04.12.2026 12:13 · çekirdek 7.0.0-43-generic
+
+[1;36m--- 1) Uzun bir yükü izlemeye başla (20 saniyeye yayılmış 20000 dosya açma)[0m
+collector PID 7914, şu ana kadar 1554 satır
+
+[1;36m--- 2) kill -9 (SIGKILL: yakalanamaz, temizlik kodu çalışamaz)[0m
+collector çıkış durumu: 137 (137 = 128 + 9, SIGKILL ile öldü)
+
+[1;36m--- 3) Kayıt sağlam mı?[0m
+satır: 1554, geçerli JSON: 1554, bozuk: 0, son satır tam
+'end' satırı: YOK (collector sonuna gelemedi)
+olaylar: exec 1, open 1552, connect 0, fork 0 · collector'ın raporladığı kayıp: 0
+son satır: : 3}
+{"ts_ns": 1028133730871, "pid": 7984, "ppid": 7914, "comm": "python3", "type": "open", "detail": "/usr/lib/python3.14/types.py", "write": false, "ret": 3}
+
+[1;36m--- 4) Ağaç kurucu kaydı okuyabiliyor mu?[0m
+python3 [7984]  /usr/bin/python3  (1552 open)
+
+Özet: 1 process, derinlik 1, 205 farklı dosya, 0 farklı bağlantı, 0 orphan, kayıp olay 0
+UYARI: 'end' satırı yok; kayıt yarım (collector durdurulmuş olabilir).
+
+[1;36m--- 5) İzlenen komut ne oldu?[0m
+yuk_ac.py hâlâ çalışıyor: collector öldü ama izlenen komut yetim kalıp devam etti (beklenen).
+temizlendi.
+Not: collector ölünce eBPF programlarına ait dosya tanımlayıcıları kapanır; çekirdek programları
+kendisi söker (pinlenmedikleri için). Bu yüzden kill -9 çekirdekte artık bir şey bırakmaz.
+
+sonuç dosyası: bench/sonuclar/kirilma_KG1_20261204_1213.txt
