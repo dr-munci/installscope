@@ -1,0 +1,4 @@
+kapalı: n=10  ortalama=2.281 s  medyan=2.173 s  std=0.352 s  min=1.895  max=2.772
+açık  : n=10  ortalama=2.297 s  medyan=2.202 s  std=0.205 s  min=2.096  max=2.620
+izleme maliyeti: ortalamaya göre %0.7, medyana göre %1.3
+Welch t = 0.12, serbestlik = 14.5, p = 0.905 → fark gürültüden ayırt edilemiyor (p ≥ 0,05)
