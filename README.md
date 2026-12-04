@@ -48,7 +48,7 @@ eBPF programı yüklemek root yetkisi istediği için collector `sudo` ile çal�
 | K1: Öneri | 12.11 | [docs/K1-oneri.md](docs/K1-oneri.md) |
 | K2: Ortam ve ilk ölçüm | 26.11 | [docs/K2-olcum.md](docs/K2-olcum.md) |
 | K3: Çalışan çekirdek (v0.5) | 10.12 | [docs/K3-ara-rapor.md](docs/K3-ara-rapor.md), **[demo videosu](https://youtu.be/0Bc8aOPbpl8)**, [video senaryosu](docs/K3-video.md) |
-| K4–K5: Final | — | yapılacak |
+| K4–K5: Final | — | [docs/final-rapor.md](docs/final-rapor.md), [savunma notları](docs/savunma-notlari.md), [kırılma testleri](bench/kirilma/README.md) |
 
 ## Üretken yapay zekâ kullanım beyanı
 
@@ -75,3 +75,4 @@ Bu projede üretken yapay zekâ (Anthropic Claude, Claude Code aracılığıyla)
 | W49 | `tools/demo.sh`, `tools/pano_gom.py` | demo betiği ve gömme aracı taslağı; video kaydı kendi VM'imde tarafımdan |
 | W49 | `bench/m2_karsilastir.py`, `bench/is_strace.py`, `bench/is_proc.py`, `bench/yoneticiler.py` | ölçüm ve doğrulama betiklerinin taslağı; ayrıştırıcılar test edildi; VM'de çalıştırma ve sonuçların yorumu tarafımdan |
 | W49 | `bench/kirilma/` (KG1–KG6 betikleri), collector KG2 düzeltmesi | betik taslakları ve ctypes geri çağırma hatasının bulunup düzeltilmesi; VM'de çalıştırma ve sonuçların yorumu tarafımdan |
+| W49 | `docs/final-rapor.md`, `docs/savunma-notlari.md` | rapor ve savunma notları taslağı; sayıların kontrolü, M1 sonucunun yorumu ve son metin tarafımdan |

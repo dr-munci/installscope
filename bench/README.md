@@ -101,3 +101,9 @@ Olay sayıları 5 tekrarda birebir aynı (std 0); yalnızca apt'nin connect say�
 | pip: execve / openat / connect | 9 / 1130 / 20 | 9 / 1130 / 20 | 0 |
 
 `/proc` PPid doğrulaması (pip): ağaçtaki 12 process'in 12'si yakalandı, **12 / 12 eşleşti**.
+
+### Ek ölçümler (04.12, güncel collector)
+- **strace, apt (62 process):** execve 59 = 59, openat 6289 = 6289, connect 27 = 27 (`sonuclar/is_strace_apt_20261204_1309.md`).
+- **/proc, apt:** 60 / 60 PPid eşleşmesi; çok kısa yaşayan bir `dpkg` taramaya yakalanamadı (`sonuclar/is_proc_apt_20261204_1310.md`).
+- **M1, yerel, 1 ısınma + 10 + 10:** kapalı medyan 2,173 s, açık 2,202 s, maliyet %0,7 / %1,3, p = 0,905 (anlamsız). 21.11 serisiyle (p = 0,005, %8–12) uyuşmuyor; kapalı modun kendisi de 2,98 s'den 2,17 s'ye inmiş. Yorum: pip'te maliyet en fazla ~%10 ve VM'in günlük gürültüsünün içinde (`docs/final-rapor.md`, bölüm 6).
+

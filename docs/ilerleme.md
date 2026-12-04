@@ -16,8 +16,8 @@ python3 tools/takip.py --ref origin/main
 | W49 | 30.11 – 06.12 | H4 | Process ağacı (büküm), orphan işaretleme | | tamam: ağaç (13 process, 0 orphan); 5. hafta ✓; pano v0.5 öne çekildi |
 | W50 | 07.12 – 13.12 | H5 | Pano v0.5, video, ara rapor, `v0.5` etiketi | **K3 · 10.12** | |
 | W51 | 14.12 – 20.12 | H6 | M2 (npm/pip/apt), strace ve /proc kanıtı | | tamam (30.11, öne çekildi): M2 5'er tekrar; strace 0 fark; /proc 12/12 |
-| W52 | 21.12 – 27.12 | H7 | M3, kırılma testleri (KG1, KG4, KG5) | | KG1–KG6 betikleri W49'da yazıldı (öne çekildi); VM'de çalıştırma bekleniyor |
-| W53 | 28.12 – 03.01 | H8 | Final rapor, savunma hazırlığı | K4–K5 (tarih?) | |
+| W52 | 21.12 – 27.12 | H7 | M3, kırılma testleri (KG1, KG4, KG5) | | tamam (04.12, öne çekildi): KG1–KG6; sessiz kayıp bulundu ve düzeltildi |
+| W53 | 28.12 – 03.01 | H8 | Final rapor, savunma hazırlığı | K4–K5 (tarih?) | final rapor ve savunma notları yazıldı (04.12) |
 
 ## Alt ajanlar (`.claude/agents/`)
 
