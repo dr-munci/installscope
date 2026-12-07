@@ -15,6 +15,23 @@ sudo bash bench/kirilma/kg1.sh    # ... kg6.sh
 | **KG4** | `CPUQuota=20%` / rakip yük | referans, %20 CPU, %20 CPU + küçük tampon, rakip yük + küçük tampon | Kayıplar `lost` satırlarında sayılır, panoda kırmızı "kaybolan olay" kartı; beklenen yükle eksik ayrıca hesaplanır |
 | **KG5** | `chmod 000` ayar dosyası | ayar.json'un iznini kaldırır, sonra geri verir | "Ayar dosyası okunamıyor … chmod 644 …", çıkış kodu 3 |
 | **KG6** | `renice 19` + yük | referans ile nice 19 + 2×CPU meşgul döngü karşılaştırılır | Süre uzar; kayıp ölçülür |
+| **AĞ** (`kg_ag.sh`) | ağ kesintisi (Seviye 3) | (1) boş ağ ad alanında (`unshare --net`) pip; (2) indirme başladıktan 1 s sonra nftables ile kullanıcının 443 trafiğine RST | pip hata verir; collector düzgün biter (çıkış 0), pip'in çıkış kodu `end` satırına ve ağaca yazılır; nftables kuralı test sonunda silinir |
+
+## Savunmada hızlı mod
+
+Sunumda kırılma testine 3 dakika ayrılıyor, KG4'ün tam sürümü ise 3 dakikadan uzun sürüyor. Bu yüzden her kart için kısa bir sürüm var. Kart betiklerinin kendisi aynı kalıyor; `HIZLI=1` yalnızca uzun koşuları atlıyor ve yükü küçültüyor:
+
+```bash
+sudo bash bench/kirilma/savunma.sh KG4   # KG1 … KG6 ya da AG
+```
+
+| Kart | Hızlı sürümde ne çalışır | Yaklaşık süre |
+|---|---|---|
+| KG1, KG2, KG5 | tam sürüm (zaten kısa) | 10–15 s |
+| KG3 | yalnızca 64M ve 128M | ~20 s |
+| KG4 | CPU %20 + küçük tampon ve rakip yük + küçük tampon, 20 000 olay | ~30 s |
+| KG6 | yalnızca nice 19 + rakip yük, 20 000 olay | ~15 s |
+| AG | yalnızca "ağ yok" durumu | ~10 s |
 
 ## Yardımcılar
 - `yuk_ac.py N [süre]`: tam N kez dosya açar (isteğe bağlı olarak süreye yayarak). Kaç `openat` üretildiği bilindiği için kayıp, collector'ın kendi sayacından bağımsız olarak da hesaplanır.

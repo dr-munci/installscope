@@ -6,7 +6,8 @@
 source "$(dirname "$0")/ortak.sh"
 sonuc_kaydet KG4
 bpf_stats_ac
-N=50000
+# HIZLI=1 (savunma.sh): daha küçük yük ve yalnızca kayıp gösteren iki koşu.
+if [ -n "${HIZLI:-}" ]; then N=${N:-20000}; else N=${N:-50000}; fi
 kos() {   # $1 = ad, $2 = ayar dosyası, geri kalanı = önek komut (systemd-run ...)
     local AD=$1 AYAR=$2; shift 2
     baslik "$AD"
@@ -15,8 +16,10 @@ kos() {   # $1 = ad, $2 = ayar dosyası, geri kalanı = önek komut (systemd-run
     $OZET "$KAYIT" $N
 }
 NORMAL="$DEPO/collector/ayar.json"; KUCUK="$DEPO/bench/kirilma/kucuk_tampon.json"
-kos referans          "$NORMAL"
-kos cpu20             "$NORMAL" systemd-run --scope --quiet -p CPUQuota=20%
+if [ -z "${HIZLI:-}" ]; then   # bu iki koşu kayıp göstermiyor ve CPU %20'li olan 2 dakikadan uzun sürüyor
+    kos referans          "$NORMAL"
+    kos cpu20             "$NORMAL" systemd-run --scope --quiet -p CPUQuota=20%
+fi
 kos cpu20_kucuk_tampon "$KUCUK"  systemd-run --scope --quiet -p CPUQuota=20%
 
 baslik "rakip yük: her CPU için 2 meşgul döngü + küçük tampon"

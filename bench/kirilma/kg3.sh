@@ -7,11 +7,18 @@ source "$(dirname "$0")/ortak.sh"
 sonuc_kaydet KG3
 command -v /usr/bin/time >/dev/null || { echo "önce: sudo apt install -y time"; exit 1; }
 
-baslik "1) Sınırsız: collector'ın en yüksek bellek kullanımı"
-/usr/bin/time -f "max RSS: %M KB · süre: %e s · çıkış: %x" \
-    $COLLECTOR -o "$DIZIN/kg3_sinirsiz.jsonl" -- $YUK 20000 2>&1 | grep -E "max RSS|bitti"
+# HIZLI=1 (savunma.sh): sınırsız ölçümü ve 256M'yi atla; sonuç zaten bilinen 64M/128M sınırında.
+SINIRLAR="64M 128M 256M"
+if [ -n "${HIZLI:-}" ]; then
+    SINIRLAR="64M 128M"
+    echo "(hızlı mod: sınırsız ölçüm atlandı; tam sürümde max RSS 175 MB ölçülmüştü)"
+else
+    baslik "1) Sınırsız: collector'ın en yüksek bellek kullanımı"
+    /usr/bin/time -f "max RSS: %M KB · süre: %e s · çıkış: %x" \
+        $COLLECTOR -o "$DIZIN/kg3_sinirsiz.jsonl" -- $YUK 20000 2>&1 | grep -E "max RSS|bitti"
+fi
 
-for SINIR in 64M 128M 256M; do
+for SINIR in $SINIRLAR; do
     baslik "2) MemoryMax=$SINIR"
     KAYIT="$DIZIN/kg3_$SINIR.jsonl"; rm -f "$KAYIT"
     systemd-run --scope --quiet -p MemoryMax=$SINIR -p MemorySwapMax=0 \
