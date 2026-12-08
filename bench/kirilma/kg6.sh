@@ -12,13 +12,15 @@ olc() {   # $1 = ad, $2 = renice uygulansın mı (evet/hayır)
     $COLLECTOR -o "$KAYIT" -- $YUK $N >/dev/null 2>"$DIZIN/kg6_$1.err" &
     CPID=$!
     start_bekle "$KAYIT"
-    [ "$2" = evet ] && renice -n 19 -p "$CPID" | sed 's/^/renice: /'
+    if [ "$2" = evet ]; then
+        renice -n 19 -p "$CPID" | sed 's/^/renice: /'
+        rakip_baslat   # derleme bittikten sonra: önce başlatınca derleme 2 dakikadan uzun sürüyordu
+    fi
     wait "$CPID"
     grep bitti "$DIZIN/kg6_$1.err"
     $OZET "$KAYIT" $N
 }
 [ -z "${HIZLI:-}" ] && olc referans hayır   # hızlı modda referans koşusu atlanır
-for _ in $(seq 1 $(( $(nproc) * 2 ))); do yes > /dev/null & done
 olc nice19_yuk evet
 pkill -x yes
 bitir

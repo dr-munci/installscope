@@ -29,8 +29,10 @@ sudo bash bench/kirilma/savunma.sh KG4   # KG1 … KG6 ya da AG
 |---|---|---|
 | KG1, KG2, KG5 | tam sürüm (zaten kısa) | 10–15 s |
 | KG3 | yalnızca 64M ve 128M | ~20 s |
-| KG4 | CPU %20 + küçük tampon ve rakip yük + küçük tampon, 20 000 olay | ~30 s |
+| KG4 | yalnızca rakip yük + küçük tampon, 20 000 olay | ~15 s |
 | KG6 | yalnızca nice 19 + rakip yük, 20 000 olay | ~15 s |
+
+**Not (08.12):** İlk VM denemesinde KG4 hızlı sürümü 3 dk 46 s, KG6 2 dk 30 s sürdü, oysa kayıtlar 3–9 s idi. Neden: rakip yük (`yes` döngüleri) collector'dan önce başlatılıyordu; eBPF programını derleyen LLVM bu yükle aynı CPU'ları paylaşıp 2 dakikadan uzun sürüyordu (`sys` süresi 10 dakikanın üstünde). Artık rakip yük collector'ın `start` satırından sonra başlıyor (`ortak.sh: rakip_baslat`): yük derlemeyi değil, ölçmek istediğimiz izlemeyi etkiliyor.
 | AG | yalnızca "ağ yok" durumu | ~10 s |
 
 ## Yardımcılar

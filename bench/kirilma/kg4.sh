@@ -16,18 +16,24 @@ kos() {   # $1 = ad, $2 = ayar dosyası, geri kalanı = önek komut (systemd-run
     $OZET "$KAYIT" $N
 }
 NORMAL="$DEPO/collector/ayar.json"; KUCUK="$DEPO/bench/kirilma/kucuk_tampon.json"
-if [ -z "${HIZLI:-}" ]; then   # bu iki koşu kayıp göstermiyor ve CPU %20'li olan 2 dakikadan uzun sürüyor
-    kos referans          "$NORMAL"
-    kos cpu20             "$NORMAL" systemd-run --scope --quiet -p CPUQuota=20%
+if [ -z "${HIZLI:-}" ]; then   # bu üç koşu yavaş (CPU %20); hızlı modda kaybı rakip yük koşusu gösterir
+    kos referans           "$NORMAL"
+    kos cpu20              "$NORMAL" systemd-run --scope --quiet -p CPUQuota=20%
+    kos cpu20_kucuk_tampon "$KUCUK"  systemd-run --scope --quiet -p CPUQuota=20%
 fi
-kos cpu20_kucuk_tampon "$KUCUK"  systemd-run --scope --quiet -p CPUQuota=20%
 
-baslik "rakip yük: her CPU için 2 meşgul döngü + küçük tampon"
-for _ in $(seq 1 $(( $(nproc) * 2 ))); do yes > /dev/null & done
-kos rakip_kucuk_tampon "$KUCUK"
+baslik "rakip_kucuk_tampon: her CPU için 2 meşgul döngü + küçük tampon"
+KAYIT="$DIZIN/kg4_rakip_kucuk_tampon.jsonl"; rm -f "$KAYIT"
+$COLLECTOR --ayar "$KUCUK" -o "$KAYIT" -- $YUK $N >/dev/null 2>"$DIZIN/kg4_rakip.err" &
+CPID=$!
+start_bekle "$KAYIT"   # eBPF derlemesi bitti, izleme başladı
+rakip_baslat           # rakip yük ancak şimdi: derlemeyi değil izlemeyi etkilesin
+wait "$CPID"
 pkill -x yes
+grep bitti "$DIZIN/kg4_rakip.err"
+$OZET "$KAYIT" $N
 
 baslik "Panoda görmek için"
-echo "python3 tree/agac.py $DIZIN/kg4_cpu20_kucuk_tampon.jsonl -o $DIZIN/kg4_agac.json"
+echo "python3 tree/agac.py $DIZIN/kg4_rakip_kucuk_tampon.jsonl -o $DIZIN/kg4_agac.json"
 echo "python3 tools/pano_gom.py $DIZIN/kg4_agac.json dashboard/demo.html && firefox dashboard/demo.html"
 bitir

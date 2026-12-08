@@ -29,6 +29,13 @@ start_bekle() {
     echo "UYARI: 15 s içinde 'start' satırı gelmedi"
 }
 
+# Rakip yük: her CPU için 2 meşgul döngü. Collector'ın 'start' satırından SONRA çağrılır:
+# önce çağrılınca eBPF derlemesi (LLVM) bu yükle yarışıp 2 dakikadan uzun sürüyordu (08.12).
+# Ölçmek istediğimiz şey derleme değil, izleme sırasındaki kayıp.
+rakip_baslat() {
+    for _ in $(seq 1 $(( $(nproc) * 2 ))); do yes > /dev/null & done
+}
+
 baslik() { printf '\n\033[1;36m--- %s\033[0m\n' "$1"; }
 
 bitir() {
