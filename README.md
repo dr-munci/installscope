@@ -144,4 +144,5 @@ Bu projede üretken yapay zekâ (Anthropic Claude, Claude Code aracılığıyla)
 | W49 | `docs/final-rapor.md`, `docs/savunma-notlari.md` | rapor ve savunma notları taslağı; sayıların kontrolü, M1 sonucunun yorumu ve son metin tarafımdan |
 | W50 | `bench/kirilma/kg_ag.sh`, `savunma.sh`, kart betiklerinde hızlı mod | ağ kesintisi testi ve kısa savunma sürümleri; VM'de çalıştırma ve sonuçların yorumu tarafımdan |
 | W50 | README (adım adım çalıştırma, kaynaklar), `tools/paketle.sh` | belge ve teslim paketi betiği taslağı; adımlar temiz VM'de tarafımdan denendi |
-| W50 | final rapor (ders şablonu, PDF), sunum (7 slayt) | rapor ve slayt taslağı; sayıların kontrolü, son metin, prova ve sunum tarafımdan |
+| W50 | final rapor (ders şablonu, PDF), sunum (13 slayt: sade bölüm + teknik bölüm) | rapor ve slayt taslağı; sayıların kontrolü, son metin, prova ve sunum tarafımdan |
+| W50 | `docs/savunma-notlari.md` (eBPF, demo, ağ kesintisi, bu haftanın üç hatası) | soru-cevap taslağı; cevaplar kendi deneylerime dayanıyor ve tarafımdan gözden geçirildi |
