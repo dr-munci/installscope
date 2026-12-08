@@ -15,6 +15,25 @@ sudo bash bench/kirilma/kg1.sh    # ... kg6.sh
 | **KG4** | `CPUQuota=20%` / rakip yük | referans, %20 CPU, %20 CPU + küçük tampon, rakip yük + küçük tampon | Kayıplar `lost` satırlarında sayılır, panoda kırmızı "kaybolan olay" kartı; beklenen yükle eksik ayrıca hesaplanır |
 | **KG5** | `chmod 000` ayar dosyası | ayar.json'un iznini kaldırır, sonra geri verir | "Ayar dosyası okunamıyor … chmod 644 …", çıkış kodu 3 |
 | **KG6** | `renice 19` + yük | referans ile nice 19 + 2×CPU meşgul döngü karşılaştırılır | Süre uzar; kayıp ölçülür |
+| **AĞ** (`kg_ag.sh`) | ağ kesintisi (Seviye 3) | (1) boş ağ ad alanında (`unshare --net`) pip; (2) indirme başladıktan 1 s sonra nftables ile kullanıcının 443 trafiğine RST | pip hata verir; collector düzgün biter (çıkış 0), pip'in çıkış kodu `end` satırına ve ağaca yazılır; nftables kuralı test sonunda silinir |
+
+## Savunmada hızlı mod
+
+Sunumda kırılma testine 3 dakika ayrılıyor, KG4'ün tam sürümü ise 3 dakikadan uzun sürüyor. Bu yüzden her kart için kısa bir sürüm var. Kart betiklerinin kendisi aynı kalıyor; `HIZLI=1` yalnızca uzun koşuları atlıyor ve yükü küçültüyor:
+
+```bash
+sudo bash bench/kirilma/savunma.sh KG4   # KG1 … KG6 ya da AG
+```
+
+| Kart | Hızlı sürümde ne çalışır | Yaklaşık süre |
+|---|---|---|
+| KG1, KG2, KG5 | tam sürüm (zaten kısa) | 10–15 s |
+| KG3 | yalnızca 64M ve 128M | ~20 s |
+| KG4 | yalnızca rakip yük + küçük tampon, 20 000 olay | ~15 s |
+| KG6 | yalnızca nice 19 + rakip yük, 20 000 olay | ~15 s |
+
+**Not (08.12):** İlk VM denemesinde KG4 hızlı sürümü 3 dk 46 s, KG6 2 dk 30 s sürdü, oysa kayıtlar 3–9 s idi. Neden: rakip yük (`yes` döngüleri) collector'dan önce başlatılıyordu; eBPF programını derleyen LLVM bu yükle aynı CPU'ları paylaşıp 2 dakikadan uzun sürüyordu (`sys` süresi 10 dakikanın üstünde). Artık rakip yük collector'ın `start` satırından sonra başlıyor (`ortak.sh: rakip_baslat`): yük derlemeyi değil, ölçmek istediğimiz izlemeyi etkiliyor. İkinci denemede KG6 yine 2 dk sürdü (kayıt 6 s): nice 19'daki collector, yük bittikten sonraki kapanış işleri için `yes` döngüleri yüzünden CPU bulamıyordu. Rakip yük artık izlenen yük biter bitmez durduruluyor (`rakip_yuk_bitince_durdur`); kayıp yük sırasında oluştuğu ve çekirdekte sayıldığı için sonuç değişmiyor.
+| AG | yalnızca "ağ yok" durumu | ~10 s |
 
 ## Yardımcılar
 - `yuk_ac.py N [süre]`: tam N kez dosya açar (isteğe bağlı olarak süreye yayarak). Kaç `openat` üretildiği bilindiği için kayıp, collector'ın kendi sayacından bağımsız olarak da hesaplanır.
@@ -42,6 +61,7 @@ Yazma hatası `Yazici.yaz()` içinde `sys.exit(2)` ile ele alınıyordu. Ama `ya
 | **KG4** CPU / rakip yük | Tablo aşağıda. Kayıplar `dusen` sayacıyla kesin sayılıyor ve panoda kırmızı kartta görünüyor. ✅ |
 | **KG5** `chmod 000` | Root `cat` ile okuyabildi (CAP_DAC_OVERRIDE), collector izin bitini denetleyip reddetti, çıkış 3. ✅ |
 | **KG6** nice 19 + yük | Tablo aşağıda: collector CPU bulamadı, tampon taştı, kayıplar kesin sayıldı. ✅ |
+| **AĞ** kesintisi (08.12) | (1) Ağ yok: pip DNS'i çözemedi (8 deneme, hepsi `127.0.0.53:53`), 1,2 s'de çıkış 1. (2) İndirme sırasında 443'e RST: numpy'den sonra pandas alınamadı, 2,3 s'de çıkış 1 (37 connect). İki durumda collector 0 ile bitti, pip'in kodu `end` satırına ve ağaca yazıldı; test sonunda nftables kuralı silindi, ağ açık. İlk koşu betikteki bir izin hatasını buldu (venv klasörü root'a aitti → komut 127); düzeltildi. ✅ |
 
 **Kayıp sayımı (KG4, KG6; yük: 50 000 dosya açma, referansta 50 052 `open` olayı):**
 

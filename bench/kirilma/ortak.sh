@@ -29,6 +29,25 @@ start_bekle() {
     echo "UYARI: 15 s içinde 'start' satırı gelmedi"
 }
 
+# Rakip yük: her CPU için 2 meşgul döngü. Collector'ın 'start' satırından SONRA çağrılır:
+# önce çağrılınca eBPF derlemesi (LLVM) bu yükle yarışıp 2 dakikadan uzun sürüyordu (08.12).
+# Ölçmek istediğimiz şey derleme değil, izleme sırasındaki kayıp.
+rakip_baslat() {
+    for _ in $(seq 1 $(( $(nproc) * 2 ))); do yes > /dev/null & done
+}
+
+# İzlenen yük (yuk_ac.py) bitince rakip yükü durdurur; arka planda (&) çağrılır.
+# Neden: nice 19'daki collector yük bittikten sonra da kapanış işleri (son olayları okuma,
+# sayaçlar, programları sökme) için CPU bekler; yes döngüleri sürdükçe bu 2 dakika sürdü (08.12).
+# Kayıp yük sırasında oluşur ve çekirdekte (dusen) kesin sayılır; durdurmak sonucu değiştirmez.
+# Desen '^python3 …yuk_ac.py': collector'ın kendi komut satırında da 'yuk_ac.py' geçiyor, onu eşlememeli.
+rakip_yuk_bitince_durdur() {
+    local DESEN='^python3 [^ ]*yuk_ac\.py'
+    for _ in $(seq 1 50); do pgrep -f "$DESEN" >/dev/null && break; sleep 0.1; done
+    while pgrep -f "$DESEN" >/dev/null; do sleep 0.2; done
+    pkill -x yes
+}
+
 baslik() { printf '\n\033[1;36m--- %s\033[0m\n' "$1"; }
 
 bitir() {

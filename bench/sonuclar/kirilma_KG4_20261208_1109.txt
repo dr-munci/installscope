@@ -1,0 +1,16 @@
+== KG4 · 08.12.2026 11:09 · çekirdek 7.0.0-43-generic
+
+[1;36m--- rakip_kucuk_tampon: her CPU için 2 meşgul döngü + küçük tampon[0m
+bitti: çıkış kodu 0, süre 20.08 s, kaybolan olay 19548 (LOST bildirimi 435), çekirdekte atlanan 0, çıktı /home/vboxuser/.installscope_kirilma/kg4_rakip_kucuk_tampon.jsonl
+satır: 508, geçerli JSON: 508, bozuk: 0, son satır tam
+'end' satırı: var · çıkış kodu 0 · süre 20.075 s · durduruldu False
+olaylar: exec 1, open 504, connect 0, fork 0 · collector'ın raporladığı kayıp: 435
+tampona sığmayan olay (çekirdek sayacı, kesin): 19548
+çekirdekte atlanan program çalıştırması (recursion_misses): 0 · raw_syscalls__sys_enter: 0 atlandı / 7026794 çalıştı, raw_syscalls__sys_exit: 0 atlandı / 7026819 çalıştı, sched__sched_process_exec: 0 atlandı / 12 çalıştı, sched__sched_process_exit: 0 atlandı / 13 çalıştı, sched__sched_process_fork: 0 atlandı / 15 çalıştı, syscalls__sys_enter_connect: 0 atlandı / 20 çalıştı
+beklenen en az 20000 open (yük) → yakalanan 504, eksik 19496
+
+[1;36m--- Panoda görmek için[0m
+python3 tree/agac.py /home/vboxuser/.installscope_kirilma/kg4_rakip_kucuk_tampon.jsonl -o /home/vboxuser/.installscope_kirilma/kg4_agac.json
+python3 tools/pano_gom.py /home/vboxuser/.installscope_kirilma/kg4_agac.json dashboard/demo.html && firefox dashboard/demo.html
+
+sonuç dosyası: bench/sonuclar/kirilma_KG4_20261208_1109.txt

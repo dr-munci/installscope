@@ -1,0 +1,34 @@
+== AG · 08.12.2026 11:00 · çekirdek 7.0.0-43-generic
+
+[1;36m--- 0) Temiz venv (pip, sudo'yu çağıran kullanıcı olarak çalışır)[0m
+
+[1;36m--- 1) Ağ yok: boş ağ ad alanında 'pip install requests'[0m
+collector çıkış kodu: 0 (0 = collector düzgün bitti)
+ERROR: Could not find a version that satisfies the requirement requests (from versions: none)
+ERROR: No matching distribution found for requests
+bitti: çıkış kodu 1, süre 1.23 s, kaybolan olay 0 (LOST bildirimi 0), çekirdekte atlanan 0, çıktı /home/vboxuser/.installscope_kirilma/ag_yok.jsonl
+satır: 766, geçerli JSON: 766, bozuk: 0, son satır tam
+'end' satırı: var · çıkış kodu 1 · süre 1.228 s · durduruldu False
+olaylar: exec 9, open 731, connect 8, fork 16 · collector'ın raporladığı kayıp: 0
+tampona sığmayan olay (çekirdek sayacı, kesin): 0
+çekirdekte atlanan program çalıştırması (recursion_misses): 0 · raw_syscalls__sys_enter: 0 atlandı / 0 çalıştı, raw_syscalls__sys_exit: 0 atlandı / 0 çalıştı, sched__sched_process_exec: 0 atlandı / 0 çalıştı, sched__sched_process_exit: 0 atlandı / 0 çalıştı, sched__sched_process_fork: 0 atlandı / 0 çalıştı, syscalls__sys_enter_connect: 0 atlandı / 0 çalıştı
+denenen bağlantılar: "detail": "127.0.0.53:53" 
+
+[1;36m--- 2) Kurulum sırasında kesinti: 'numpy pandas scipy' indirilirken 443 portu kapatılır[0m
+11:00:19.478 ağ kesildi (kullanıcı vboxuser, tcp/443 → RST)
+collector çıkış kodu: 0 (0 = collector düzgün bitti)
+11:00:20.429 ağ geri açıldı
+ERROR: Could not find a version that satisfies the requirement pandas (from versions: none)
+ERROR: No matching distribution found for pandas
+bitti: çıkış kodu 1, süre 2.31 s, kaybolan olay 0 (LOST bildirimi 0), çekirdekte atlanan 0, çıktı /home/vboxuser/.installscope_kirilma/ag_kesinti.jsonl
+satır: 813, geçerli JSON: 813, bozuk: 0, son satır tam
+'end' satırı: var · çıkış kodu 1 · süre 2.314 s · durduruldu False
+olaylar: exec 9, open 749, connect 37, fork 16 · collector'ın raporladığı kayıp: 0
+tampona sığmayan olay (çekirdek sayacı, kesin): 0
+çekirdekte atlanan program çalıştırması (recursion_misses): 0 · raw_syscalls__sys_enter: 0 atlandı / 0 çalıştı, raw_syscalls__sys_exit: 0 atlandı / 0 çalıştı, sched__sched_process_exec: 0 atlandı / 0 çalıştı, sched__sched_process_exit: 0 atlandı / 0 çalıştı, sched__sched_process_fork: 0 atlandı / 0 çalıştı, syscalls__sys_enter_connect: 0 atlandı / 0 çalıştı
+
+[1;36m--- 3) Ağaç kurucu, çıkış kodunu özetine alıyor mu?[0m
+JSON yazıldı: /home/vboxuser/.installscope_kirilma/ag_agac.json
+ağaçtaki çıkış kodu: 1
+
+sonuç dosyası: bench/sonuclar/kirilma_AG_20261208_1100.txt

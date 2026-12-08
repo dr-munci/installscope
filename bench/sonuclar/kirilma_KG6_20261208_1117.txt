@@ -1,0 +1,13 @@
+== KG6 · 08.12.2026 11:17 · çekirdek 7.0.0-43-generic
+
+[1;36m--- nice19_yuk[0m
+renice: 7327 (process ID) eski öncelik 0, yeni öncelik 19
+bitti: çıkış kodu 0, süre 17.30 s, kaybolan olay 15605 (LOST bildirimi 0), çekirdekte atlanan 0, çıktı /home/vboxuser/.installscope_kirilma/kg6_nice19_yuk.jsonl
+satır: 4450, geçerli JSON: 4450, bozuk: 0, son satır tam
+'end' satırı: var · çıkış kodu 0 · süre 17.302 s · durduruldu False
+olaylar: exec 1, open 4447, connect 0, fork 0 · collector'ın raporladığı kayıp: 0
+tampona sığmayan olay (çekirdek sayacı, kesin): 15605
+çekirdekte atlanan program çalıştırması (recursion_misses): 0 · raw_syscalls__sys_enter: 0 atlandı / 6204640 çalıştı, raw_syscalls__sys_exit: 0 atlandı / 6204662 çalıştı, sched__sched_process_exec: 0 atlandı / 24 çalıştı, sched__sched_process_exit: 0 atlandı / 25 çalıştı, sched__sched_process_fork: 0 atlandı / 25 çalıştı, syscalls__sys_enter_connect: 0 atlandı / 15 çalıştı
+beklenen en az 20000 open (yük) → yakalanan 4447, eksik 15553
+
+sonuç dosyası: bench/sonuclar/kirilma_KG6_20261208_1117.txt

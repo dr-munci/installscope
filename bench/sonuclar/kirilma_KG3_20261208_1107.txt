@@ -1,0 +1,25 @@
+== KG3 · 08.12.2026 11:07 · çekirdek 7.0.0-43-generic
+(hızlı mod: sınırsız ölçüm atlandı; tam sürümde max RSS 175 MB ölçülmüştü)
+
+[1;36m--- 2) MemoryMax=64M[0m
+bench/kirilma/kg3.sh: satır 21:  6711 Süreç durduruldu         systemd-run --scope --quiet -p MemoryMax=$SINIR -p MemorySwapMax=0 $COLLECTOR -o "$KAYIT" -- $YUK 20000 > /dev/null 2> "$DIZIN/kg3_$SINIR.err"
+çıkış kodu: 137 (SIGKILL: OOM killer)
+kayıt boş (collector eBPF'i derleyemeden öldü)
+
+[1;36m--- 2) MemoryMax=128M[0m
+çıkış kodu: 0 
+bitti: çıkış kodu 0, süre 6.94 s, kaybolan olay 0 (LOST bildirimi 0), çekirdekte atlanan 0, çıktı /home/vboxuser/.installscope_kirilma/kg3_128M.jsonl
+satır: 20055, geçerli JSON: 20055, bozuk: 0, son satır tam
+'end' satırı: var · çıkış kodu 0 · süre 6.94 s · durduruldu False
+olaylar: exec 1, open 20052, connect 0, fork 0 · collector'ın raporladığı kayıp: 0
+tampona sığmayan olay (çekirdek sayacı, kesin): 0
+çekirdekte atlanan program çalıştırması (recursion_misses): 0 · raw_syscalls__sys_enter: 0 atlandı / 0 çalıştı, raw_syscalls__sys_exit: 0 atlandı / 0 çalıştı, sched__sched_process_exec: 0 atlandı / 0 çalıştı, sched__sched_process_exit: 0 atlandı / 0 çalıştı, sched__sched_process_fork: 0 atlandı / 0 çalıştı, syscalls__sys_enter_connect: 0 atlandı / 0 çalıştı
+
+[1;36m--- 3) Çekirdek günlüğündeki OOM kayıtları (son 10 dk)[0m
+Ara 08 11:07:57 bmu kernel: python3 invoked oom-killer: gfp_mask=0xcc0(GFP_KERNEL), order=0, oom_score_adj=100
+Ara 08 11:07:57 bmu kernel:  oom_kill_process.cold+0x8/0xac
+Ara 08 11:07:57 bmu kernel: [  pid  ]   uid  tgid total_vm      rss rss_anon rss_file rss_shmem pgtables_bytes swapents oom_score_adj name
+Ara 08 11:07:57 bmu kernel: oom-kill:constraint=CONSTRAINT_MEMCG,nodemask=(null),cpuset=/,mems_allowed=0,oom_memcg=/system.slice/run-p6711-i5541.scope,task_memcg=/system.slice/run-p6711-i5541.scope,task=python3,pid=6711,uid=0
+Ara 08 11:07:57 bmu kernel: Memory cgroup out of memory: Killed process 6711 (python3) total-vm:293000kB, anon-rss:64924kB, file-rss:90092kB, shmem-rss:0kB, UID:0 pgtables:508kB oom_score_adj:100
+
+sonuç dosyası: bench/sonuclar/kirilma_KG3_20261208_1107.txt
