@@ -170,6 +170,7 @@ Demo: `bash tools/demo.sh` (K3 videosu). Kırılma testleri: [`bench/kirilma/`](
 | KG4 CPU %20 / rakip yük | kayıp kesin sayılıyor, panoda kırmızı kart (6. bölüm, M3) |
 | KG5 `chmod 000` | root okuyabildiği hâlde izin bitleri denetlenip reddedildi, çıkış 3 |
 | KG6 nice 19 + yük | collector CPU bulamadı, 46 925 olay düştü ve kesin sayıldı |
+| Ağ kesintisi (`kg_ag.sh`, 08.12) | ağ yok: pip 1,2 s'de çıkış 1 (8 DNS denemesi, `127.0.0.53:53`); indirme sırasında 443'e RST: pip 2,3 s'de çıkış 1 (37 connect). İki durumda collector düzgün bitti (0), pip'in kodu `end` satırına ve ağaca yazıldı |
 
 ## 9. Sınırlar
 - Yalnızca x86_64 (`openat` çağrı numarası 257).

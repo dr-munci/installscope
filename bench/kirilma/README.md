@@ -59,6 +59,7 @@ Yazma hatası `Yazici.yaz()` içinde `sys.exit(2)` ile ele alınıyordu. Ama `ya
 | **KG4** CPU / rakip yük | Tablo aşağıda. Kayıplar `dusen` sayacıyla kesin sayılıyor ve panoda kırmızı kartta görünüyor. ✅ |
 | **KG5** `chmod 000` | Root `cat` ile okuyabildi (CAP_DAC_OVERRIDE), collector izin bitini denetleyip reddetti, çıkış 3. ✅ |
 | **KG6** nice 19 + yük | Tablo aşağıda: collector CPU bulamadı, tampon taştı, kayıplar kesin sayıldı. ✅ |
+| **AĞ** kesintisi (08.12) | (1) Ağ yok: pip DNS'i çözemedi (8 deneme, hepsi `127.0.0.53:53`), 1,2 s'de çıkış 1. (2) İndirme sırasında 443'e RST: numpy'den sonra pandas alınamadı, 2,3 s'de çıkış 1 (37 connect). İki durumda collector 0 ile bitti, pip'in kodu `end` satırına ve ağaca yazıldı; test sonunda nftables kuralı silindi, ağ açık. İlk koşu betikteki bir izin hatasını buldu (venv klasörü root'a aitti → komut 127); düzeltildi. ✅ |
 
 **Kayıp sayımı (KG4, KG6; yük: 50 000 dosya açma, referansta 50 052 `open` olayı):**
 
