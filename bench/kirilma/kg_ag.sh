@@ -20,7 +20,14 @@ trap 'nft delete table inet $TABLO 2>/dev/null' EXIT
 baslik "0) Temiz venv (pip, sudo'yu çağıran kullanıcı olarak çalışır)"
 VENV="$DIZIN/ag_venv"
 rm -rf "$VENV"
+# ortak.sh klasörü root olarak açar; venv'i kullanıcı kuracağı için klasör onun olmalı.
+# (İlk VM denemesinde bu satır yoktu: "Permission denied", pip yok, komut çıkışı 127.)
+chown "$KULLANICI": "$DIZIN"
 sudo -u "$KULLANICI" python3 -m venv "$VENV"
+if [ ! -x "$VENV/bin/pip" ]; then
+    echo "HATA: venv kurulamadı ($VENV). python3-venv kurulu mu? sudo apt install -y python3-venv"
+    exit 1
+fi
 # --timeout 5 --retries 1: pip'in kendi bekleme süresini kısaltır, test dakikalarca sürmesin.
 PIP="$VENV/bin/pip install --no-cache-dir --disable-pip-version-check --timeout 5 --retries 1"
 
@@ -49,6 +56,9 @@ for _ in $(seq 1 300); do
     sleep 0.1
 done
 sleep 1
+if ! kill -0 "$CPID" 2>/dev/null; then   # pip hiç bağlanmadan bittiyse kesintinin anlamı yok
+    echo "UYARI: pip, kesinti uygulanmadan bitti; aşağıdaki sonuç bir ağ kesintisi değildir."
+fi
 nft add rule inet $TABLO cikis meta skuid "$KULLANICI" tcp dport 443 reject with tcp reset
 echo "$(date +%T.%N | cut -c1-12) ağ kesildi (kullanıcı $KULLANICI, tcp/443 → RST)"
 wait "$CPID"
