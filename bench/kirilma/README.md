@@ -32,7 +32,7 @@ sudo bash bench/kirilma/savunma.sh KG4   # KG1 … KG6 ya da AG
 | KG4 | yalnızca rakip yük + küçük tampon, 20 000 olay | ~15 s |
 | KG6 | yalnızca nice 19 + rakip yük, 20 000 olay | ~15 s |
 
-**Not (08.12):** İlk VM denemesinde KG4 hızlı sürümü 3 dk 46 s, KG6 2 dk 30 s sürdü, oysa kayıtlar 3–9 s idi. Neden: rakip yük (`yes` döngüleri) collector'dan önce başlatılıyordu; eBPF programını derleyen LLVM bu yükle aynı CPU'ları paylaşıp 2 dakikadan uzun sürüyordu (`sys` süresi 10 dakikanın üstünde). Artık rakip yük collector'ın `start` satırından sonra başlıyor (`ortak.sh: rakip_baslat`): yük derlemeyi değil, ölçmek istediğimiz izlemeyi etkiliyor.
+**Not (08.12):** İlk VM denemesinde KG4 hızlı sürümü 3 dk 46 s, KG6 2 dk 30 s sürdü, oysa kayıtlar 3–9 s idi. Neden: rakip yük (`yes` döngüleri) collector'dan önce başlatılıyordu; eBPF programını derleyen LLVM bu yükle aynı CPU'ları paylaşıp 2 dakikadan uzun sürüyordu (`sys` süresi 10 dakikanın üstünde). Artık rakip yük collector'ın `start` satırından sonra başlıyor (`ortak.sh: rakip_baslat`): yük derlemeyi değil, ölçmek istediğimiz izlemeyi etkiliyor. İkinci denemede KG6 yine 2 dk sürdü (kayıt 6 s): nice 19'daki collector, yük bittikten sonraki kapanış işleri için `yes` döngüleri yüzünden CPU bulamıyordu. Rakip yük artık izlenen yük biter bitmez durduruluyor (`rakip_yuk_bitince_durdur`); kayıp yük sırasında oluştuğu ve çekirdekte sayıldığı için sonuç değişmiyor.
 | AG | yalnızca "ağ yok" durumu | ~10 s |
 
 ## Yardımcılar

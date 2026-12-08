@@ -28,6 +28,7 @@ $COLLECTOR --ayar "$KUCUK" -o "$KAYIT" -- $YUK $N >/dev/null 2>"$DIZIN/kg4_rakip
 CPID=$!
 start_bekle "$KAYIT"   # eBPF derlemesi bitti, izleme başladı
 rakip_baslat           # rakip yük ancak şimdi: derlemeyi değil izlemeyi etkilesin
+rakip_yuk_bitince_durdur &
 wait "$CPID"
 pkill -x yes
 grep bitti "$DIZIN/kg4_rakip.err"
